@@ -358,6 +358,12 @@ body.hasbar .waf{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.hxi{padding-top:30px}.hx{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 30%,color-mix(in srgb,var(--bg) 70%,transparent) 42%,transparent 58%),url(img/hero.webp) right 12%/78% auto no-repeat}}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hx{background-blend-mode:normal,multiply;background-color:#9a9a92}}
 :root[data-theme=dark] .hx{background-blend-mode:normal,multiply;background-color:#9a9a92}
+
+/* room under the checkout row for the Netlify badge */
+.bar{padding-bottom:0}
+.bnote{max-width:1180px;margin:8px auto 0;padding:7px 160px max(8px,env(safe-area-inset-bottom)) 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-height:38px;line-height:1.5}
+body{padding-bottom:150px}
+body.hasbar .waf{bottom:calc(140px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -370,7 +376,7 @@ body.hasbar .waf{bottom:calc(100px + env(safe-area-inset-bottom))}
   </div><div class="when" id="when" hidden></div><p id="tag" hidden></p>
 </div></header>
 <main><div class="wrap" id="app"><div class="card" aria-busy="true" aria-label="Loading today's vegetables"><h2>Today's vegetables</h2><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><p class="note">Fetching today's prices…</p></div></div></main>
-<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div></div>
+<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div><p class="bnote">Pay by UPI after ordering · change or skip until 11 PM</p></div>
 <a class="waf" id="waF" href="https://wa.me/917989172271" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6-1.6A12 12 0 1 0 16 4zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4A9.8 9.8 0 1 1 16 25.8zm5.4-7.3c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
