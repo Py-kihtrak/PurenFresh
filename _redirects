@@ -1,0 +1,12 @@
+# Files that are in the project but must never be public. Netlify answers "not found" instead.
+/Code.gs         /404.html  404!
+/code.gs         /404.html  404!
+/apps-script/*   /404.html  404!
+/supabase/*      /404.html  404!
+/.impeccable/*   /404.html  404!
+/PRODUCT.md      /404.html  404!
+/product.md      /404.html  404!
+/DESIGN.md       /404.html  404!
+/README.md       /404.html  404!
+/_headers        /404.html  404!
+/_redirects      /404.html  404!
