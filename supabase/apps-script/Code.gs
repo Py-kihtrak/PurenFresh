@@ -1,6 +1,8 @@
 /**
- * Fresh vegetable subscription – Google Sheets back end (v3: map addresses + delivery zones)
- * Paste into Extensions → Apps Script of your Google Sheet (see SETUP.md).
+ * Pure N Fresh - Google Sheet side of the Supabase version.
+ * The website talks to Supabase directly. This script only publishes prices, sends your status
+ * changes, copies new orders and customers into the Sheet, and keeps the Supabase project awake.
+ * Replaces the old Code.gs at switch-over (see supabase/GOLIVE.md).
  */
 const TZ = 'Asia/Kolkata';
 const HEAD = {
@@ -10,13 +12,13 @@ const HEAD = {
   Zones:       ['Zone', 'MaxKm', 'MinOrder', 'DeliveryFee', 'FreeAbove', 'Tier', 'Active', 'Polygon', 'Notes'],
   Customers:   ['Phone', 'Name', 'Area', 'Address', 'Landmark', 'LeaveAt', 'Token', 'Joined', 'PinHash', 'PinFails'],
   Sessions:    ['Token', 'Phone', 'Created'],
-  Payments:    ['PayID', 'Kind', 'OrderID', 'Phone', 'Name', 'Created', 'Due', 'Payable', 'Status', 'TappedAt', 'Note'],
+  Payments:    ['PayID', 'Kind', 'OrderID', 'Phone', 'Name', 'Created', 'Due', 'Payable', 'Status', 'TappedAt', 'Note', 'Synced'],
   Waitlist:    ['Time', 'Name', 'Phone', 'Lat', 'Lng', 'DistanceKm', 'Note'],
   Addresses:   ['AddrID', 'Phone', 'Label', 'Lat', 'Lng', 'Flat', 'Landmark', 'LeaveAt', 'ReceiverName', 'ReceiverPhone', 'DistanceKm', 'Zone', 'Active', 'Created'],
   Orders:      ['OrderID', 'PlacedAt', 'DeliveryDate', 'Phone', 'Name', 'Area', 'Address', 'ItemID', 'Item', 'Qty', 'Unit', 'Price', 'LineTotal', 'Status',
-                'AddrID', 'Label', 'Landmark', 'LeaveAt', 'Receiver', 'ReceiverPhone', 'Lat', 'Lng', 'DistanceKm', 'Zone', 'MapLink', 'ListTotal', 'DiscountPct', 'PayID', 'PayMode'],
+                'AddrID', 'Label', 'Landmark', 'LeaveAt', 'Receiver', 'ReceiverPhone', 'Lat', 'Lng', 'DistanceKm', 'Zone', 'MapLink', 'ListTotal', 'DiscountPct', 'PayID', 'PayMode', 'Synced'],
   Topups:      ['Time', 'Phone', 'Name', 'Amount', 'UTR', 'Status', 'Note'],
-  Adjustments: ['Time', 'Phone', 'Amount', 'Reason']
+  Adjustments: ['Time', 'Phone', 'Amount', 'Reason', 'TxnID']
 };
 const SEED_SETTINGS = [
   ['brand', 'Neredmet Fresh', 'Shop name shown on the page (change it)'],
@@ -119,37 +121,30 @@ const SEED_ITEMS = [
 ];
 const FEE_ID = 'FEE';
 
-/* ---------------- JSON API (used by the page hosted on Netlify) ---------------- */
-const API = { getInit, register, login, logout, setPin, saveAddress, deleteAddress, placeOrder, cancelOrder, requestTopup, iPaid, history, joinWaitlist };
-function doPost(e) {
-  let out;
-  try {
-    const b = JSON.parse(e.postData.contents);
-    const f = API[b.fn];
-    if (!f) throw new Error('Unknown action');
-    out = { ok: true, data: f.apply(null, b.args || []) };
-  } catch (err) { out = { ok: false, error: String((err && err.message) || err) }; }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
-}
-
-/* ---------------- web app (old Google link keeps working) ---------------- */
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle(settings_().brand || 'Fresh vegetables')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
+/* ---------------- menu ---------------- */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Veg Admin')
-    .addItem('Setup / upgrade sheets (safe to re-run)', 'setup')
+  const ui = SpreadsheetApp.getUi();
+  ui.createMenu('Veg Admin')
+    .addItem('Publish prices', 'publishPrices')
+    .addItem('Send to app (payments, status, adjustments)', 'sendToApp')
+    .addItem('Get latest orders now', 'pullNow')
+    .addSeparator()
     .addItem('Build buy list + packing slips', 'buildDay')
-    .addItem('Import delivery areas (paste shapes)', 'importZones')
-    .addItem('Reset delivery areas to defaults', 'resetZones')
     .addItem('Mark a day as delivered', 'markDelivered')
     .addSeparator()
+    .addItem('Unlock a customer (5 wrong PINs)', 'unlockCustomer')
+    .addItem('Give a temporary PIN (forgot PIN)', 'temporaryPin')
+    .addSeparator()
+    .addItem('Import delivery areas (paste shapes)', 'importZones')
+    .addItem('Reset delivery areas to defaults', 'resetZones')
     .addItem('Organise tabs (colour + warn before edits)', 'organiseTabs')
     .addItem('Lock setup tabs to me only (when sharing with helpers)', 'lockTabs')
+    .addSubMenu(ui.createMenu('Setup')
+      .addItem('1. Setup / upgrade sheets (safe to re-run)', 'setup')
+      .addItem('2. Connect to Supabase', 'connectSupabase')
+      .addItem('3. Start automatic sync', 'startSync')
+      .addItem('Stop automatic sync', 'stopSync')
+      .addItem('Mark shop live (blocks re-import)', 'goLive'))
     .addToUi();
 }
 
@@ -178,6 +173,7 @@ function setCol_(n, col, test, value) {
   if (out.length) s.getRange(2, c + 1, out.length, 1).setValues(out);
   return changed;
 }
+function setCell_(n, row, col, v) { const h = header_(n); sh_(n).getRange(row, h.indexOf(col) + 1).setValue(v); }
 const phone_ = v => String(v || '').replace(/\D/g, '').slice(-10);
 const dstr_ = v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || '');
 const num_ = v => Number(v) || 0;
@@ -254,306 +250,246 @@ function price_(it, q) {
   }
   const t = Math.round(it.price * q); return { list: t, total: t, pct: 0 };
 }
-function customer_(phone) { return rows_('Customers').find(r => phone_(r.Phone) === phone); }
-function auth_(phone, token) {
-  phone = phone_(phone); const c = customer_(phone);
-  if (!c) throw new Error('Please log in first.');
-  const ok = token && (String(c.Token) === String(token) || rows_('Sessions').some(s => String(s.Token) === String(token) && phone_(s.Phone) === phone));
-  if (!ok) throw new Error('Please log in again.');
-  return c;
+/* ---------------- Supabase connection ---------------- */
+const props_ = () => PropertiesService.getScriptProperties();
+function rpc_(fn, body) {
+  const url = props_().getProperty('SUPABASE_URL'), key = props_().getProperty('SUPABASE_SECRET_KEY');
+  if (!url || !key) throw new Error('Not connected yet. Use Veg Admin > Setup > Connect to Supabase.');
+  const headers = { apikey: key };
+  if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key; // only the old service_role key is a token
+  const res = UrlFetchApp.fetch(url + '/rest/v1/rpc/' + fn, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: headers, payload: JSON.stringify(body || {})
+  });
+  const code = res.getResponseCode(), text = res.getContentText();
+  if (code >= 300) { let m = text; try { m = JSON.parse(text).message || text; } catch (e) {} throw new Error('Supabase (' + code + '): ' + m); }
+  return text ? JSON.parse(text) : null;
 }
-const hash_ = (phone, pin) => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'pnf:' + phone + ':' + pin).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
-function newSession_(phone) { const t = Utilities.getUuid(); appendObjs_('Sessions', [{ Token: t, Phone: phone, Created: new Date() }]); return t; }
-function setCell_(n, row, col, v) { const h = header_(n); sh_(n).getRange(row, h.indexOf(col) + 1).setValue(v); }
-function addresses_(phone) {
-  return rows_('Addresses').filter(r => phone_(r.Phone) === phone && String(r.Active) !== 'N').map(r => ({
-    id: String(r.AddrID), label: String(r.Label || 'Home'), lat: num_(r.Lat), lng: num_(r.Lng), flat: String(r.Flat || ''),
-    landmark: String(r.Landmark || ''), leaveAt: String(r.LeaveAt || 'At door'), rname: String(r.ReceiverName || ''),
-    rphone: phone_(r.ReceiverPhone), km: num_(r.DistanceKm)
+function withLock_(f) { const l = LockService.getScriptLock(); l.waitLock(30000); try { return f(); } finally { l.releaseLock(); } }
+const say_ = msg => SpreadsheetApp.getUi().alert(msg);
+function run_(f) { try { f(); } catch (e) { say_(e.message); } }
+
+function connectSupabase() {
+  const ui = SpreadsheetApp.getUi();
+  const ask = (t, m) => { const r = ui.prompt(t, m, ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim() : null; };
+  const url = ask('Supabase project URL', 'Like https://abcd.supabase.co'); if (!url) return;
+  const key = ask('Supabase SECRET key', 'The secret key (starts sb_secret_). It stays in this script. Never put it in a cell or the website.'); if (!key) return;
+  if (/^sb_publishable_/.test(key)) return say_('That is the publishable key. This step needs the secret key.');
+  props_().setProperties({ SUPABASE_URL: url.replace(/\/+$/, ''), SUPABASE_SECRET_KEY: key });
+  run_(() => { const r = rpc_('keep_alive'); say_('Connected. Items in the app: ' + r.items); });
+}
+
+/* ---------------- Sheet -> app ---------------- */
+function publishPrices() {
+  const ui = SpreadsheetApp.getUi();
+  if (ui.alert('Publish prices', 'Send Items, Categories, Zones and Settings to the app now?', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  run_(() => {
+    const r = withLock_(() => rpc_('sync_publish', { p: { settings: rows_('Settings'), categories: rows_('Categories'), items: rows_('Items'), zones: rows_('Zones') } }));
+    say_('Published ' + r.items + ' items. Customers see them the next time the page loads.');
+  });
+}
+
+const STATUS_OK = { Orders: ['Placed', 'Delivered', 'Cancelled', 'Replaced'], Payments: ['Unpaid', 'Check', 'Paid', 'Cancelled'] };
+// Sends rows whose Status differs from what the app last had (plus any rows listed in force[tab]).
+function push_(force) {
+  force = force || {};
+  const body = { payments: [], lines: [] }, sent = { Orders: [], Payments: [] }, bad = [];
+  ['Orders', 'Payments'].forEach(tab => rows_(tab).forEach(r => {
+    const status = String(r.Status).trim(), synced = String(r.Synced || '');
+    const forced = force[tab] && force[tab].indexOf(r._row) >= 0;
+    if (!forced && (!synced || status === synced)) return;
+    if (STATUS_OK[tab].indexOf(status) < 0) { bad.push(tab + ' row ' + r._row + ': "' + status + '"'); return; }
+    if (tab === 'Payments') { if (!r.PayID) return; body.payments.push({ id: String(r.PayID), status: status, note: String(r.Note || '') }); }
+    else { if (!r.OrderID) return; body.lines.push({ orderId: String(r.OrderID), itemId: String(r.ItemID), status: status }); }
+    sent[tab].push({ row: r._row, status: status });
   }));
+  if (!body.payments.length && !body.lines.length) return { payments: 0, lines: 0, missing: [], bad: bad };
+  const out = rpc_('sync_status', { p: body });
+  ['Orders', 'Payments'].forEach(tab => {
+    const col = header_(tab).indexOf('Synced') + 1;
+    if (col) sent[tab].forEach(x => sh_(tab).getRange(x.row, col).setValue(x.status));
+  });
+  out.bad = bad; return out;
 }
-// Ledger: credits (paid payments, verified top-ups, adjustments) minus orders. Negative = still to pay.
-function payments_(phone) { return rows_('Payments').filter(r => !phone || phone_(r.Phone) === phone); }
-function wallet_(phone) {
-  const sum = a => a.reduce((s, x) => s + x, 0);
-  const tops = rows_('Topups').filter(r => phone_(r.Phone) === phone), pays = payments_(phone);
-  const paid = sum(pays.filter(p => p.Status === 'Paid').map(p => num_(p.Due)));
-  const topPending = sum(pays.filter(p => p.Kind === 'Topup' && p.Status === 'Check').map(p => num_(p.Due))) + sum(tops.filter(t => t.Status === 'Pending').map(t => num_(t.Amount)));
-  const legacy = sum(tops.filter(t => t.Status === 'Verified').map(t => num_(t.Amount)));
-  const adj = sum(rows_('Adjustments').filter(r => phone_(r.Phone) === phone).map(r => num_(r.Amount)));
-  const ord = rows_('Orders').filter(r => phone_(r.Phone) === phone && (r.Status === 'Placed' || r.Status === 'Delivered'));
-  const spent = sum(ord.map(r => num_(r.LineTotal)));
-  const balance = paid + legacy + adj + topPending - spent;
-  const owed = sum(pays.filter(p => p.Kind === 'Order' && (p.Status === 'Unpaid' || p.Status === 'Check')).map(p => num_(p.Due)));
-  const orderCount = Object.keys(ord.reduce((m, r) => (m[r.OrderID] = 1, m), {})).length;
-  return { balance, available: Math.max(0, balance + owed), pending: topPending, owed, orderCount };
-}
-function payOut_(p) { return p ? { id: String(p.PayID), kind: String(p.Kind), due: num_(p.Due), payable: num_(p.Payable), status: String(p.Status) } : null; }
-// new payment row with a short ID and a unique paise discount among open payments
-function newPayment_(kind, orderId, phone, name, due) {
-  const all = rows_('Payments'), today = Utilities.formatDate(new Date(), TZ, 'ddMM');
-  const seq = all.filter(p => String(p.PayID).indexOf('PNF-' + today + '-') === 0).length + 1;
-  const id = 'PNF-' + today + '-' + String(seq).padStart(3, '0');
-  const open = all.filter(p => p.Status === 'Unpaid' || p.Status === 'Check').map(p => Math.round(num_(p.Payable) * 100));
-  let paise = 1 + (seq * 37) % 99, tries = 0;
-  while (open.indexOf(Math.round(due * 100) - paise) >= 0 && tries++ < 99) paise = paise % 99 + 1;
-  const payable = Math.round(due * 100 - paise) / 100;
-  appendObjs_('Payments', [{ PayID: id, Kind: kind, OrderID: orderId, Phone: phone, Name: name, Created: new Date(), Due: due, Payable: payable, Status: 'Unpaid' }]);
-  return { id, kind, due, payable, status: 'Unpaid' };
-}
-function lineOut_(r, items) {
-  const it = items.find(i => i.id === String(r.ItemID)) || {};
-  return { id: String(r.ItemID), te: it.te || String(r.Item), en: it.en || String(r.Item), unit: String(r.Unit), qty: num_(r.Qty), price: num_(r.Price), total: num_(r.LineTotal), list: num_(r.ListTotal) || num_(r.LineTotal), pct: num_(r.DiscountPct) };
-}
-// group order rows (already filtered) into orders
-function groupOrders_(rows, items) {
-  const map = {}, list = [];
+
+// every adjustment gets a transaction ID (ADJ-ddMM-001) that the customer sees in the wallet statement
+function sendAdjustments_() {
+  const s = sh_('Adjustments'), h = header_('Adjustments'), col = h.indexOf('TxnID') + 1;
+  if (!col) throw new Error('Run Veg Admin > Setup > Setup / upgrade sheets first.');
+  const rows = rows_('Adjustments').filter(r => [r.Phone, r.Amount, r.Reason, r.Time].some(v => v !== ''));
+  // check every row before changing anything: the app's list becomes exactly this list
+  const wrong = [];
   rows.forEach(r => {
-    const id = String(r.OrderID);
-    if (!map[id]) {
-      map[id] = { id, date: dstr_(r.DeliveryDate), status: String(r.Status), t: ts_(r.PlacedAt), addrId: String(r.AddrID || ''), label: String(r.Label || ''),
-        flat: String(r.Address || ''), receiver: String(r.Receiver || ''), zone: String(r.Zone || ''), payId: String(r.PayID || ''), payMode: String(r.PayMode || ''), lines: [], fee: 0, total: 0 };
-      list.push(map[id]);
-    }
-    const o = map[id], amt = num_(r.LineTotal);
-    if (String(r.ItemID) === FEE_ID) o.fee += amt; else o.lines.push(lineOut_(r, items));
-    o.total += amt;
+    const miss = [];
+    if (!/^\d{10}$/.test(phone_(r.Phone))) miss.push('Phone');
+    if (r.Amount === '' || isNaN(Number(r.Amount))) miss.push('Amount');
+    if (!String(r.Reason || '').trim()) miss.push('Reason');
+    if (r.Time && !ts_(r.Time)) miss.push('Time');
+    if (miss.length) wrong.push('row ' + r._row + ': check ' + miss.join(', '));
   });
-  return list;
-}
-function init_(phone) {
-  const S = settings_(), date = nextDate_(S.cutoffHour), items = items_();
-  // Public data only: the real base (baseLat/baseLng) never leaves the Sheet. The page gets the display point instead.
-  const pub = Object.assign({}, S); ['baseLat', 'baseLng', 'zoneLat', 'zoneLng', 'shopLat', 'shopLng', 'buyBufferPct'].forEach(k => delete pub[k]);
-  const disp = { lat: S.shopLat, lng: S.shopLng };
-  const out = { settings: pub, items, cats: cats_(), zones: zones_(), base: disp, center: disp, shop: disp, deliveryDate: date, customer: null, addresses: [],
-    wallet: { balance: 0, available: 0, pending: 0, owed: 0, orderCount: 0 }, current: [], openPays: [], last: null };
-  const c = phone && customer_(phone);
-  if (!c) return out;
-  out.customer = { phone, name: String(c.Name), hasPin: !!String(c.PinHash || '') };
-  out.addresses = addresses_(phone);
-  out.wallet = wallet_(phone);
-  const mine = rows_('Orders').filter(r => phone_(r.Phone) === phone && r.Status !== 'Replaced');
-  out.current = groupOrders_(mine.filter(r => dstr_(r.DeliveryDate) === date && r.Status === 'Placed'), items);
-  const pays = payments_(phone);
-  out.current.forEach(o => { o.pay = payOut_(pays.find(p => String(p.PayID) === o.payId)); });
-  out.openPays = pays.filter(p => p.Kind === 'Topup' && p.Status === 'Unpaid').slice(-1).map(payOut_);
-  const all = groupOrders_(mine, items);
-  if (all.length) { const l = all.sort((a, b) => a.t - b.t)[all.length - 1]; out.last = { lines: l.lines, addrId: l.addrId }; }
-  return out;
-}
-
-/* ---------------- API called from the page ---------------- */
-function getInit(phone, token) {
-  phone = phone_(phone);
-  try { if (phone) { auth_(phone, token); return init_(phone); } } catch (e) {}
-  return init_('');
-}
-
-function register(c) {
-  const phone = phone_(c.phone), pin = String(c.pin || '');
-  if (!/^[6-9]\d{9}$/.test(phone)) throw new Error('Enter a valid 10-digit mobile number.');
-  if (!c.name) throw new Error('Please enter your name.');
-  if (!/^\d{4}$/.test(pin)) throw new Error('Choose a 4-digit PIN.');
-  const built = c.addr ? buildAddr_(c.addr) : null; // check the address before creating anything
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    const ex = customer_(phone);
-    if (ex) {
-      if (String(ex.PinHash || '') || String(ex.Token || '')) throw new Error('This number is already registered. Please log in with your PIN.');
-      setCell_('Customers', ex._row, 'Name', c.name); setCell_('Customers', ex._row, 'PinHash', hash_(phone, pin)); setCell_('Customers', ex._row, 'PinFails', 0);
-    } else {
-      appendObjs_('Customers', [{ Phone: phone, Name: c.name, Joined: new Date(), PinHash: hash_(phone, pin), PinFails: 0 }]);
+  if (wrong.length) throw new Error('Adjustments not sent.\n' + wrong.slice(0, 15).join('\n'));
+  const last = {}; // highest number used per day
+  rows.forEach(r => { const m = String(r.TxnID || '').match(/^(ADJ-\d{4}-)(\d+)$/); if (m) last[m[1]] = Math.max(last[m[1]] || 0, Number(m[2])); });
+  const seen = {}, list = [];
+  rows.forEach(r => {
+    let time = r.Time;
+    if (!time) { time = new Date(); s.getRange(r._row, h.indexOf('Time') + 1).setValue(time); }
+    let id = String(r.TxnID || '');
+    if (!id || seen[id]) { // new row, or a copied one
+      const prefix = 'ADJ-' + Utilities.formatDate(new Date(ts_(time)), TZ, 'ddMM') + '-';
+      last[prefix] = (last[prefix] || 0) + 1;
+      id = prefix + ('00' + last[prefix]).slice(-Math.max(3, String(last[prefix]).length));
+      s.getRange(r._row, col).setValue(id);
     }
-    const token = newSession_(phone);
-    if (built) saveAddr_(phone, c.name, c.addr, built);
-    return { token, init: init_(phone) };
-  } finally { lock.releaseLock(); }
+    seen[id] = 1;
+    list.push({ key: id, time: new Date(ts_(time)).toISOString(), phone: phone_(r.Phone), amount: r.Amount, reason: String(r.Reason).trim() });
+  });
+  SpreadsheetApp.flush();
+  return rpc_('sync_adjustments', { p: list });
 }
 
-function login(phone, pin) {
-  phone = phone_(phone); pin = String(pin || '');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+function sendToApp() {
+  run_(() => {
+    const r = withLock_(() => { const a = push_(); a.adj = sendAdjustments_().adjustments; return a; });
+    say_('Sent: ' + r.payments + ' payment(s), ' + r.lines + ' order line(s), ' + r.adj + ' adjustment(s).'
+      + (r.missing.length ? '\nNot found in the app: ' + r.missing.join(', ') : '')
+      + (r.bad.length ? '\nNot sent, unknown status:\n' + r.bad.join('\n') : ''));
+  });
+}
+
+// installed trigger: sends a Status or Note change as soon as you make it
+function onSheetEdit(e) {
+  const rg = e && e.range; if (!rg) return;
+  const tab = rg.getSheet().getName(); if (!STATUS_OK[tab]) return;
+  const h = header_(tab), first = rg.getColumn(), last = rg.getLastColumn();
+  const watch = tab === 'Payments' ? ['Status', 'Note'] : ['Status'];
+  if (!watch.some(k => { const c = h.indexOf(k) + 1; return c >= first && c <= last; })) return;
+  const rows = []; for (let r = Math.max(2, rg.getRow()); r <= rg.getLastRow(); r++) rows.push(r);
   try {
-    const c = customer_(phone);
-    if (!c) throw new Error('No account with this number yet. Add vegetables and checkout to sign up.');
-    if (!String(c.PinHash || '')) throw new Error('No PIN set for this number yet. WhatsApp us and we will help you log in.');
-    const fails = num_(c.PinFails);
-    if (fails >= 5) throw new Error('Too many wrong tries. WhatsApp us to reset your PIN.');
-    if (hash_(phone, pin) !== String(c.PinHash)) {
-      setCell_('Customers', c._row, 'PinFails', fails + 1);
-      throw new Error(fails + 1 >= 5 ? 'Too many wrong tries. WhatsApp us to reset your PIN.' : 'Wrong PIN. ' + (5 - fails - 1) + ' tries left.');
+    const out = withLock_(() => push_({ [tab]: rows }));
+    if (out.bad.length) e.source.toast('Not sent, unknown status: ' + out.bad.join(', '));
+    else e.source.toast('Sent to app.');
+  } catch (err) { e.source.toast('Not sent yet: ' + err.message + ' (status changes retry automatically)'); }
+}
+
+/* ---------------- app -> Sheet ---------------- */
+const DATE_COLS = ['PlacedAt', 'Created', 'TappedAt', 'Joined', 'Time'];
+// customer-typed text must never run as a formula
+const safe_ = v => typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
+function cell_(k, v) { if (v === null || v === undefined || v === '') return ''; return DATE_COLS.indexOf(k) >= 0 ? new Date(v) : safe_(v); }
+function same_(k, have, v) {
+  if (DATE_COLS.indexOf(k) >= 0) return Math.floor(ts_(have) / 1000) === Math.floor(ts_(v) / 1000);
+  if (k === 'DeliveryDate') return dstr_(have) === String(v || '');
+  if (typeof v === 'number') return have !== '' && Math.abs(Number(have) - v) < 1e-9;
+  return String(have) === String(v === null || v === undefined ? '' : v);
+}
+// update rows that exist (matched by keyOf), append the rest. keep = columns you own on existing rows.
+function upsert_(tab, incoming, keyOf, keep) {
+  if (!incoming.length) return 0;
+  const s = sh_(tab), h = header_(tab), have = {}, add = [];
+  rows_(tab).forEach(r => { const k = keyOf(r); if (!(k in have)) have[k] = r; });
+  incoming.forEach(r => {
+    const old = have[keyOf(r)];
+    if (!old) {
+      const o = {}; Object.keys(r).forEach(k => o[k] = cell_(k, r[k]));
+      if (h.indexOf('Synced') >= 0) o.Synced = r.Status;
+      add.push(o); return;
     }
-    if (fails) setCell_('Customers', c._row, 'PinFails', 0);
-    return { token: newSession_(phone), init: init_(phone) };
-  } finally { lock.releaseLock(); }
-}
-
-function logout(phone, token) {
-  setCol_('Sessions', 'Token', o => String(o.Token) === String(token) && phone_(o.Phone) === phone_(phone), 'ended');
-  return init_('');
-}
-
-// for customers who signed up before PINs existed
-function setPin(phone, token, pin) {
-  phone = phone_(phone); const c = auth_(phone, token);
-  if (!/^\d{4}$/.test(String(pin || ''))) throw new Error('Choose a 4-digit PIN.');
-  if (String(c.PinHash || '')) throw new Error('A PIN is already set. WhatsApp us to change it.');
-  setCell_('Customers', c._row, 'PinHash', hash_(phone, String(pin))); setCell_('Customers', c._row, 'PinFails', 0);
-  return init_(phone);
-}
-
-// validate an address and build its sheet row (no writes)
-function buildAddr_(a) {
-  const S = settings_(), zones = zones_();
-  const lat = Number(a.lat), lng = Number(a.lng);
-  if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) throw new Error('Please place the pin on your location.');
-  const km = km_(S.baseLat, S.baseLng, lat, lng), z = zoneAt_(S, zones, lat, lng);
-  if (!z) throw new Error('Sorry, we don\'t deliver to this spot yet. We cover ' + (S.areaText || 'nearby areas') + '. Tap "Tell me when you deliver here".');
-  if (!String(a.flat || '').trim()) throw new Error('Please enter flat / house number.');
-  let rname = String(a.rname || '').trim(), rphone = phone_(a.rphone);
-  if (rname || rphone) { if (!rname || !/^[6-9]\d{9}$/.test(rphone)) throw new Error('Enter receiver name and a valid 10-digit number.'); }
-  const obj = { Label: String(a.label || 'Home').slice(0, 20), Lat: lat, Lng: lng, Flat: String(a.flat).trim(), Landmark: String(a.landmark || '').trim(),
-    LeaveAt: a.leaveAt || 'At door', ReceiverName: rname, ReceiverPhone: rphone, DistanceKm: round1_(km), Zone: z.name, Active: 'Y' };
-  return obj;
-}
-function saveAddr_(phone, name, a, built) {
-  const S = settings_(), obj = built || buildAddr_(a);
-  obj.Phone = phone;
-  const mine = addresses_(phone);
-  if (a.id) {
-    const row = rows_('Addresses').find(r => String(r.AddrID) === String(a.id) && phone_(r.Phone) === phone);
-    if (!row) throw new Error('Address not found.');
-    const h = header_('Addresses'), sh = sh_('Addresses');
-    sh.getRange(row._row, 1, 1, h.length).setValues([h.map(k => k in obj ? obj[k] : row[k])]);
-    return String(a.id);
-  }
-  if (mine.length >= S.maxAddresses) throw new Error('You can save up to ' + S.maxAddresses + ' addresses. Delete one first.');
-  const id = 'A' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
-  obj.AddrID = id; obj.Created = new Date();
-  appendObjs_('Addresses', [obj]);
-  return id;
-}
-
-function saveAddress(phone, token, a) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { phone = phone_(phone); const c = auth_(phone, token); const id = saveAddr_(phone, c.Name, a || {}); const out = init_(phone); out.savedId = id; return out; }
-  finally { lock.releaseLock(); }
-}
-
-function deleteAddress(phone, token, id) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    phone = phone_(phone); auth_(phone, token);
-    setCol_('Addresses', 'Active', o => String(o.AddrID) === String(id) && phone_(o.Phone) === phone, 'N');
-    return init_(phone);
-  } finally { lock.releaseLock(); }
-}
-
-function placeOrder(phone, token, lines, addrId, editId) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    phone = phone_(phone); const c = auth_(phone, token);
-    const S = settings_(), date = nextDate_(S.cutoffHour), items = items_(), zones = zones_();
-    const ad = addresses_(phone).find(a => a.id === String(addrId));
-    if (!ad) throw new Error('Please choose a delivery address.');
-    const km = km_(S.baseLat, S.baseLng, ad.lat, ad.lng), z = zoneAt_(S, zones, ad.lat, ad.lng);
-    if (!z) throw new Error('This address is outside our delivery area.');
-    const L = (lines || []).map(l => {
-      const it = items.find(i => i.id === l.id);
-      if (!it || !it.avail) throw new Error('An item is no longer available. Please refresh.');
-      const q = Math.round(Math.min(it.max, Math.max(it.min, Number(l.qty) || 0)) * 1000) / 1000;
-      const pr = price_(it, q); return { it, q, total: pr.total, list: pr.list, pct: pr.pct };
+    const write = (k, v) => { const c = h.indexOf(k) + 1; if (c) s.getRange(old._row, c).setValue(v); };
+    Object.keys(r).forEach(k => {
+      if (k === 'Status' || (keep || []).indexOf(k) >= 0 || h.indexOf(k) < 0) return;
+      if (!same_(k, old[k], r[k])) write(k, cell_(k, r[k]));
     });
-    const sub = L.reduce((s, l) => s + l.total, 0);
-    if (z.min > 0 && sub < z.min) throw new Error('Minimum order for this address is ₹' + z.min + '.');
-    const fee = sub >= z.free ? 0 : z.fee, total = sub + fee;
-    if (editId) {
-      const old = rows_('Orders').filter(r => String(r.OrderID) === String(editId) && phone_(r.Phone) === phone && r.Status === 'Placed');
-      if (!old.length || dstr_(old[0].DeliveryDate) !== date) throw new Error('This order can no longer be changed.');
-      // replace the old order; an unpaid payment for it is cancelled, a paid one stays as wallet credit
-      setCol_('Orders', 'Status', o => String(o.OrderID) === String(editId) && o.Status === 'Placed', 'Replaced');
-      setCol_('Payments', 'Status', o => String(o.OrderID) === String(editId) && (o.Status === 'Unpaid' || o.Status === 'Check'), 'Cancelled');
+    if ('Status' in r) {
+      const mine = String(old.Status), synced = String(old.Synced || '');
+      if (synced && mine !== synced && mine !== r.Status) return; // your unsent change wins until it is sent
+      if (mine !== r.Status) write('Status', r.Status);
+      if (synced !== r.Status) write('Synced', r.Status);
     }
-    // credit (refunds, top-ups, earlier payments) is used first; the rest is paid now by UPI
-    const credit = Math.max(0, wallet_(phone).balance + wallet_(phone).owed), due = Math.max(0, total - credit);
-    const id = 'O' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + phone.slice(-3) + Math.floor(Math.random() * 900 + 100), now = new Date();
-    const receiver = ad.rname || String(c.Name), rphone = ad.rname ? ad.rphone : phone;
-    const common = { OrderID: id, PlacedAt: now, DeliveryDate: date, Phone: phone, Name: c.Name, Area: ad.label, Address: ad.flat, Status: 'Placed',
-      AddrID: ad.id, Label: ad.label, Landmark: ad.landmark, LeaveAt: ad.leaveAt, Receiver: receiver, ReceiverPhone: rphone, Lat: ad.lat, Lng: ad.lng,
-      DistanceKm: round1_(km), Zone: z.name, MapLink: mapLink_(ad.lat, ad.lng) };
-    const pay = due > 0 ? newPayment_('Order', id, phone, c.Name, due) : null;
-    common.PayID = pay ? pay.id : ''; common.PayMode = pay ? (due < total ? 'UPI + credit' : 'UPI') : 'Wallet';
-    const objs = L.map(l => Object.assign({}, common, { ItemID: l.it.id, Item: l.it.en, Qty: l.q, Unit: l.it.unit, Price: l.it.price, LineTotal: l.total, ListTotal: l.list, DiscountPct: l.pct }));
-    if (fee > 0) objs.push(Object.assign({}, common, { ItemID: FEE_ID, Item: 'Delivery fee', Qty: 1, Unit: 'fee', Price: fee, LineTotal: fee }));
-    appendObjs_('Orders', objs);
-    const out = init_(phone); out.placedId = id; out.payment = pay; return out;
-  } finally { lock.releaseLock(); }
-}
-
-function cancelOrder(phone, token, orderId) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    phone = phone_(phone); auth_(phone, token);
-    const date = nextDate_(settings_().cutoffHour);
-    const n = setCol_('Orders', 'Status', o => String(o.OrderID) === String(orderId) && phone_(o.Phone) === phone && dstr_(o.DeliveryDate) === date && o.Status === 'Placed', 'Cancelled');
-    if (!n) throw new Error('This order can no longer be changed.');
-    setCol_('Payments', 'Status', o => String(o.OrderID) === String(orderId) && (o.Status === 'Unpaid' || o.Status === 'Check'), 'Cancelled');
-    return init_(phone);
-  } finally { lock.releaseLock(); }
-}
-
-function requestTopup(phone, token, amount) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    phone = phone_(phone); const c = auth_(phone, token), S = settings_();
-    amount = Math.round(Number(amount) || 0);
-    if (amount < S.minTopup) throw new Error('Minimum top-up is ₹' + S.minTopup + '.');
-    const pay = newPayment_('Topup', '', phone, c.Name, amount);
-    const out = init_(phone); out.payment = pay; return out;
-  } finally { lock.releaseLock(); }
-}
-
-// customer tapped "I've paid": owner checks it in the Payments tab and sets Status to Paid
-function iPaid(phone, token, payId) {
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    phone = phone_(phone); auth_(phone, token);
-    const p = payments_(phone).find(x => String(x.PayID) === String(payId));
-    if (!p) throw new Error('Payment not found.');
-    if (p.Status === 'Unpaid') { setCell_('Payments', p._row, 'Status', 'Check'); setCell_('Payments', p._row, 'TappedAt', new Date()); }
-    return init_(phone);
-  } finally { lock.releaseLock(); }
-}
-
-function joinWaitlist(name, phone, lat, lng) {
-  const S = settings_(), k = km_(S.baseLat, S.baseLng, Number(lat), Number(lng));
-  phone = phone_(phone);
-  if (!/^[6-9]\d{9}$/.test(phone)) throw new Error('Enter a valid 10-digit mobile number.');
-  appendObjs_('Waitlist', [{ Time: new Date(), Name: String(name || '').slice(0, 60), Phone: phone, Lat: Number(lat) || '', Lng: Number(lng) || '', DistanceKm: round1_(k) }]);
-  return { ok: true };
-}
-
-// Order history + wallet statement for the last 60 days (balance computed over all time)
-function history(phone, token) {
-  phone = phone_(phone); auth_(phone, token);
-  const items = items_(), cutoff = Date.now() - 60 * 864e5;
-  const orders = groupOrders_(rows_('Orders').filter(r => phone_(r.Phone) === phone && r.Status !== 'Replaced'), items);
-  const tx = [];
-  rows_('Topups').filter(t => phone_(t.Phone) === phone).forEach(t => tx.push({ t: ts_(t.Time), kind: 'topup', label: 'Wallet top-up', amount: num_(t.Amount), status: String(t.Status) }));
-  payments_(phone).forEach(p => {
-    if (p.Status === 'Paid') tx.push({ t: ts_(p.TappedAt || p.Created), kind: 'pay', label: (p.Kind === 'Topup' ? 'Wallet top-up ' : 'Payment ') + p.PayID, amount: num_(p.Due), status: 'Paid' });
-    else if (p.Kind === 'Topup' && p.Status === 'Check') tx.push({ t: ts_(p.TappedAt || p.Created), kind: 'pay', label: 'Wallet top-up ' + p.PayID, amount: num_(p.Due), status: 'Pending' });
   });
-  orders.forEach(o => { if (o.status === 'Placed' || o.status === 'Delivered') tx.push({ t: o.t, kind: 'order', label: 'Order for ' + o.date, date: o.date, place: o.label, amount: -o.total, status: o.status }); });
-  rows_('Adjustments').filter(a => phone_(a.Phone) === phone).forEach(a => tx.push({ t: ts_(a.Time), kind: 'adj', label: String(a.Reason || 'Adjustment'), amount: num_(a.Amount), status: 'Done' }));
-  tx.sort((a, b) => a.t - b.t);
-  let bal = 0; tx.forEach(x => { if (x.status !== 'Rejected') bal += x.amount; x.balance = bal; });
-  const pays = payments_(phone); orders.forEach(o => { o.pay = payOut_(pays.find(p => String(p.PayID) === o.payId)); });
-  return {
-    orders: orders.filter(o => o.t >= cutoff).sort((a, b) => b.t - a.t).slice(0, 40),
-    tx: tx.filter(x => x.t >= cutoff).reverse().slice(0, 80)
-  };
+  appendObjs_(tab, add);
+  return add.length;
+}
+function pull_() {
+  const since = props_().getProperty('PULL_SINCE');
+  const d = rpc_('sync_pull', { p_since: since || null });
+  upsert_('Customers', d.customers, r => phone_(r.Phone));
+  upsert_('Addresses', d.addresses, r => String(r.AddrID));
+  const newLines = upsert_('Orders', d.orders, r => r.OrderID + '|' + r.ItemID);
+  upsert_('Payments', d.payments, r => String(r.PayID), ['Note']);
+  upsert_('Waitlist', d.waitlist, r => phone_(r.Phone) + '|' + Math.floor(ts_(r.Time) / 1000), ['Note']);
+  SpreadsheetApp.flush();
+  // step back 2 minutes next time, so nothing saved during this run is missed
+  props_().setProperty('PULL_SINCE', new Date(Date.parse(d.now) - 120000).toISOString());
+  return newLines;
+}
+function syncJob() { withLock_(() => { push_(); pull_(); }); }
+function pullNow() { run_(() => { const n = withLock_(() => { push_(); return pull_(); }); say_('Up to date. New order lines: ' + n); }); }
+// used before building the buy list or marking delivered
+function freshFirst_() {
+  try { syncJob(); return true; }
+  catch (e) {
+    const ui = SpreadsheetApp.getUi();
+    return ui.alert('Could not get the latest orders', e.message + '\n\nContinue with what is in the Sheet?', ui.ButtonSet.YES_NO) === ui.Button.YES;
+  }
+}
+function keepAlive() { rpc_('keep_alive'); }
+
+/* ---------------- setting up the sync ---------------- */
+function prepareSyncColumns_() {
+  ['Orders', 'Payments'].forEach(tab => {
+    const h = header_(tab), c = h.indexOf('Synced') + 1, st = h.indexOf('Status'), s = sh_(tab), n = s.getLastRow() - 1;
+    if (!c) return;
+    if (n > 0) {
+      const v = s.getRange(2, 1, n, h.length).getValues();
+      s.getRange(2, c, n, 1).setValues(v.map(r => [r[c - 1] || r[st]]));
+    }
+    s.hideColumns(c);
+  });
+  // the old hidden key column is no longer used
+  const old = header_('Adjustments').indexOf('SyncKey') + 1; if (old) { sh_('Adjustments').deleteColumn(old); }
+}
+const SYNC_HANDLERS = ['syncJob', 'keepAlive', 'onSheetEdit'];
+function removeTriggers_() { ScriptApp.getProjectTriggers().forEach(t => { if (SYNC_HANDLERS.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); }); }
+function startSync() {
+  run_(() => {
+    if (header_('Orders').indexOf('Synced') < 0) throw new Error('Run Setup / upgrade sheets first.');
+    withLock_(() => { push_(); pull_(); });
+    removeTriggers_();
+    ScriptApp.newTrigger('syncJob').timeBased().everyMinutes(5).create();
+    ScriptApp.newTrigger('keepAlive').timeBased().everyDays(3).create();
+    ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
+    say_('Automatic sync is on: every 5 minutes, on each status edit, and a keep-alive every 3 days.');
+  });
+}
+function stopSync() { removeTriggers_(); say_('Automatic sync is off.'); }
+
+function askPhone_(title, text) {
+  const ui = SpreadsheetApp.getUi(), r = ui.prompt(title, text, ui.ButtonSet.OK_CANCEL);
+  return r.getSelectedButton() === ui.Button.OK ? phone_(r.getResponseText()) : null;
+}
+function unlockCustomer() {
+  const phone = askPhone_('Unlock customer', 'Customer mobile number (10 digits)'); if (phone === null) return;
+  run_(() => { rpc_('sync_unlock', { p_phone: phone }); say_('Unlocked. Their PIN has not changed.'); });
+}
+function temporaryPin() {
+  const phone = askPhone_('Temporary PIN', 'Customer mobile number (10 digits)\nOnly do this if the request came from this number.'); if (phone === null) return;
+  run_(() => {
+    const r = rpc_('sync_temp_pin', { p_phone: phone });
+    const msg = 'Your temporary PIN is ' + r.pin + '. Log in within 24 hours and choose a new PIN.';
+    const url = 'https://wa.me/91' + r.phone + '?text=' + encodeURIComponent(msg);
+    const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(
+      '<div style="font:15px sans-serif"><p>' + esc(r.name) + ' (' + esc(r.phone) + ')</p>' +
+      '<p style="font-size:30px;font-weight:700;letter-spacing:4px">' + esc(r.pin) + '</p>' +
+      '<p><a href="' + esc(url) + '" target="_blank">Send it to this number on WhatsApp</a></p>' +
+      '<p>Valid for 24 hours. It is not shown again.</p></div>').setWidth(360).setHeight(230), 'Temporary PIN');
+  });
+}
+function goLive() {
+  const ui = SpreadsheetApp.getUi();
+  if (ui.alert('Mark shop live', 'After this the CSV import script refuses to run, so real orders cannot be wiped. Continue?', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  run_(() => { rpc_('sync_go_live'); say_('The shop is marked live.'); });
 }
 
 /* ---------------- owner tools (Veg Admin menu) ---------------- */
@@ -594,6 +530,7 @@ function setup() {
   const ps = SpreadsheetApp.newDataValidation().requireValueInList(['Unpaid', 'Check', 'Paid', 'Cancelled'], true).build();
   sh_('Payments').getRange(2, header_('Payments').indexOf('Status') + 1, 5000, 1).setDataValidation(ps);
   sh_('Payments').setTabColor('#e4412d');
+  prepareSyncColumns_();
   const def = ss.getSheetByName('Sheet1'); if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   SpreadsheetApp.getUi().alert('Setup / upgrade done. Check Settings (UPI ID, brand, base location), Zones and Items.');
 }
@@ -608,6 +545,7 @@ function qtyText_(q, u) { q = Math.round(q * 1000) / 1000; if (u === 'kg') retur
 const link_ = (url, text) => '=HYPERLINK("' + url + '","' + text + '")';
 
 function buildDay() {
+  if (!freshFirst_()) return;
   const date = askDate_('Build buy list + packing'); if (!date) return;
   const S = settings_(), items = items_(), ss = ss_();
   const ord = rows_('Orders').filter(r => dstr_(r.DeliveryDate) === date && r.Status === 'Placed');
@@ -660,8 +598,10 @@ function buildDay() {
 }
 
 function markDelivered() {
+  if (!freshFirst_()) return;
   const date = askDate_('Mark delivered'); if (!date) return;
   const n = setCol_('Orders', 'Status', o => dstr_(o.DeliveryDate) === date && o.Status === 'Placed', 'Delivered');
+  try { withLock_(() => push_()); } catch (e) { SpreadsheetApp.getUi().alert('Marked in the Sheet, but not sent to the app yet: ' + e.message + '\nIt will retry in a few minutes.'); }
   SpreadsheetApp.getUi().alert(n + ' order lines marked Delivered for ' + date + '.');
 }
 
