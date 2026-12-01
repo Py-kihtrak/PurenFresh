@@ -95,6 +95,7 @@ details.alt{margin-top:12px;border:1px solid var(--line);border-radius:12px;padd
 .linkbtn{background:none;border:0;color:var(--leaf2);font:600 15px "Noto Sans",sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
 .mapbox{position:relative;height:270px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e8ece6}
 #map{position:absolute;inset:0}
+.sheet{z-index:22}.toast{z-index:33}
 .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:500;color:var(--tom);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .nomap{display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;color:var(--mute);font-size:14px}
 .mapinfo{font-size:13.5px;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--bg);color:var(--mute)}.mapinfo.ok{background:#e3f3e7;color:#1d6b32}.mapinfo.bad{background:#fde7e4;color:#a3271a}
@@ -383,6 +384,89 @@ body.hasbar .waf{bottom:calc(140px + env(safe-area-inset-bottom))}
 .gi .na{color:var(--mute);font-weight:600}
 .shopmk{overflow:visible}.shopmk span{position:absolute;left:0;bottom:22px;transform:translateX(-50%);white-space:nowrap;background:#1E4D2B;color:#fff;font:600 12px "Plus Jakarta Sans",sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .shopmk i{position:absolute;left:-9px;bottom:0;width:18px;height:18px;border-radius:50%;background:#D9822B;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+
+/* quick repeated taps (+ + +) count as taps, not double-tap zoom; pinch zoom still works */
+button,a,input,select,label,summary,.bar .bl{touch-action:manipulation}
+/* bag total in the bar opens checkout too */
+.bar .bl{cursor:pointer}
+/* phones review the bill on the checkout page; wide screens keep the side bill */
+@media(max-width:1099px){#billBox{display:none}}
+
+/* ---------- checkout page ---------- */
+body.hasco{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body.hasco .waf{display:none}
+.co{max-width:640px;margin:0 auto;padding-top:8px}
+.cohead{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.cohead h2{margin:0;font-size:26px}
+.cohead .note{margin:2px 0 0;font-size:13.5px}
+.back{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cosec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.cosec h3{font:700 12.5px "Plus Jakarta Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.coaddr{display:flex;align-items:flex-start;gap:12px}
+.coaddr .dpin{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 13%,transparent);color:var(--leaf)}
+.coaddr .t{flex:1;min-width:0;font-size:15px;line-height:1.4}.coaddr .t b{display:block;font-size:16px}
+.coaddr .t span{display:block;color:var(--mute);font-size:13.5px}
+.coaddr .linkbtn{flex:none;font-size:14px}
+.coln{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.coln:first-of-type{border-top:0;padding-top:2px}
+.coln .ph{grid-row:span 2;width:48px;height:48px;border-radius:12px;background:#fff;overflow:hidden;display:grid;place-items:center}
+.coln .ph img{width:100%;height:100%;object-fit:contain;opacity:1}.coln .ph svg{width:70%;height:70%}
+.coln .nm{min-width:0;font-weight:600;font-size:15px;line-height:1.25}
+.coln .nm small{display:block;font:400 12.5px "Noto Sans Telugu",sans-serif;color:var(--mute)}
+.coln .amt{text-align:right;font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.coln .amt s{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.coln .stp{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.coln .stp .pct{font-size:12px;font-weight:600;color:var(--amberink)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--leaf);border-radius:12px;overflow:hidden}
+.qty button{width:44px;height:40px;border:0;background:transparent;color:var(--leaf);font-size:22px;line-height:1;cursor:pointer}
+.qty span{min-width:64px;text-align:center;font-weight:700;font-size:14px;white-space:nowrap}
+.coadd{margin-top:6px;font-size:14.5px}
+.cosum .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.cosum .r span small{display:block;font-size:12.5px;color:var(--mute)}
+.cosum .r.save{color:#1d6b32;font-weight:600}
+.cosum .r.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px;font-weight:700;font-size:17px;align-items:baseline}
+.cosum .r.tot b{font:600 26px/1 Fraunces,serif;color:var(--leaf)}
+.coinfo{font-size:13px;color:var(--mute);line-height:1.5;margin:4px 2px 0}
+.coact{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(26,28,25,.08);padding:10px max(4vw,16px) max(12px,env(safe-area-inset-bottom))}
+.coact .in2{max-width:640px;margin:0 auto}
+.coact .btn{width:100%;min-height:56px;font-size:17px;border-radius:16px}
+.coact small{display:block;text-align:center;font-size:12.5px;color:var(--mute);margin-top:6px}
+
+/* ---------- pay sheet ---------- */
+.paytop{text-align:center;padding:6px 0 2px}
+.paytop .k{font-size:13.5px;color:var(--mute)}
+.paytop .a{font:600 40px/1.1 Fraunces,serif;color:var(--leaf);margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.paytop .id{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:var(--stone);border-radius:999px;padding:4px 12px;margin-top:4px}
+.paytop .id b{letter-spacing:.03em}
+.paytop .pz{font-size:12.5px;color:var(--mute);margin:8px auto 0;max-width:30em}
+.paystep{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-weight:700;font-size:15.5px}
+.paystep i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--leafbg);color:var(--onleaf);font-style:normal;font-size:13.5px;display:grid;place-items:center}
+.upis{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.upi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;font:600 13px "Plus Jakarta Sans",sans-serif;text-align:center}
+.upi:active{transform:scale(.97)}
+.upi .ic{width:56px;height:40px;display:grid;place-items:center;border-radius:10px;background:#fff}
+.upi .ic img{max-width:48px;max-height:32px;width:auto;height:auto}
+.upi .ic.sq img{width:32px;height:32px}
+.upi .ic{overflow:hidden}.upi .ic.big img{width:56px;height:56px;max-width:none;max-height:none;object-fit:contain}
+.paysheet details.alt{margin-top:12px}
+.paysheet #paid{min-height:54px;font-size:17px}
+.payfoot{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+/* hero: last-hour nudge */
+.hx h2 .left{display:inline-block;font:600 14px/1.2 "Plus Jakarta Sans",sans-serif;color:light-dark(#8A4B10,#F0B070);background:light-dark(#FBEBD8,#3A2A17);border-radius:999px;padding:4px 10px;vertical-align:middle;text-shadow:none}
+/* product photos: zoom slightly so the corner mark in the source photos falls outside the frame */
+.gimg img,.coln .ph img{transform:scale(1.18);transform-origin:40% 40%}
+/* ---------- thank-you screen ---------- */
+.thx{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
+.thx[hidden]{display:none}
+.thx .ring{width:120px;height:120px;margin-bottom:14px}
+.thx .ring circle{fill:var(--leafbg)}.thx .ring path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:0}
+.thx h2{font-size:32px;margin:0}
+.thx p{margin:0;max-width:24em;font-size:16px;line-height:1.5}
+.thx .when2{margin-top:10px;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.thx .when2 b{color:var(--leaf)}
+.thx .btn{margin-top:22px;min-width:200px;min-height:52px;font-size:17px}
+@media (prefers-reduced-motion:no-preference){.thx .ring{animation:thxpop .45s cubic-bezier(.2,1.4,.4,1) both}.thx .ring path{animation:thxdraw .5s .3s ease-out both}.thx h2,.thx p,.thx .when2,.thx .btn{animation:thxup .4s .45s ease-out both}
+@keyframes thxpop{from{transform:scale(.3);opacity:0}}@keyframes thxdraw{from{stroke-dashoffset:60}}@keyframes thxup{from{transform:translateY(10px);opacity:0}}}
 </style>
 </head>
 <body>
@@ -400,8 +484,9 @@ body.hasbar .waf{bottom:calc(140px + env(safe-area-inset-bottom))}
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 <div class="bgpill" id="bgpill" role="status" aria-live="polite"><span class="sp"></span><span id="bgMsg"></span></div>
-<div class="busy" id="busy" role="status" aria-live="polite"><div class="box"><div class="spin"></div><div class="msg" id="busyMsg">Please wait…</div><div class="sub" id="busySub">Don't close this page</div></div></div>
+<div class="busy" id="busy" role="status" aria-live="polite"><div class="box"><div class="spin"></div><div class="msg" id="busyMsg">Please wait…</div><div class="sub" id="busySub">Please keep this open</div></div></div>
 <div class="loadbar" id="loadbar"></div>
+<div class="thx" id="thx" role="dialog" aria-modal="true" aria-labelledby="thxT" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
@@ -503,13 +588,16 @@ function api(fn,...a){
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
   return Demo[fn](...a);
 }
-let fresh=false,justPlaced=false;
+let fresh=false,justPlaced=false,checkout=false,shopY=0;
 function setS(r){S=r;fresh=true;LS.set('veg_cache',r);LS.set('veg_brand',r.settings.brand);LS.set('veg_tag',r.settings.tagline||TAGLINE);$('#loadbar').classList.remove('on')}
-function act(steps,p){
-  const b=$('#busy'),m=$('#busyMsg'),pill=$('#bgpill'),pm=$('#bgMsg');let i=0;m.textContent=steps[0];b.classList.add('on');
-  const t=setInterval(()=>{if(i<steps.length-1){m.textContent=steps[++i];pm.textContent=steps[i]}},1800);
-  const h=setTimeout(()=>{b.classList.remove('on');pm.textContent=steps[i];pill.classList.add('on');$('#loadbar').classList.add('on')},1400);
-  const end=()=>{clearInterval(t);clearTimeout(h);b.classList.remove('on');pill.classList.remove('on');$('#loadbar').classList.remove('on')};
+/* o.stay: keep the full-screen box until done (orders, payments, sign-up); o.sub: line under the message; o.slow: shown after 6 s */
+function act(steps,p,o){
+  o=o||{};const b=$('#busy'),m=$('#busyMsg'),sub=$('#busySub'),pill=$('#bgpill'),pm=$('#bgMsg');let i=0,slow=false;
+  m.textContent=pm.textContent=steps[0];sub.textContent=o.sub||'Please keep this open';b.classList.add('on');
+  const t=setInterval(()=>{if(i<steps.length-1){m.textContent=steps[++i];if(!slow)pm.textContent=steps[i]}},1800);
+  const s=setTimeout(()=>{slow=true;sub.textContent=pm.textContent=o.slow||'Taking a little longer than usual, still saving…'},6000);
+  const h=o.stay?0:setTimeout(()=>{b.classList.remove('on');if(!slow)pm.textContent=steps[i];pill.classList.add('on');$('#loadbar').classList.add('on')},1400);
+  const end=()=>{clearInterval(t);clearTimeout(h);clearTimeout(s);b.classList.remove('on');pill.classList.remove('on');$('#loadbar').classList.remove('on')};
   return p.then(v=>{end();return v},e=>{end();throw e});
 }
 
@@ -652,6 +740,8 @@ function render(){
   if(ca){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><path d="M9 11.2 12 8.6l3 2.6V14H9z" fill="var(--bg)"/></svg></span><span class="at"><small>Deliver to</small><b>'+esc(ca.label)+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></span>';
     dt.setAttribute('aria-label','Delivering to '+ca.label+', '+ca.flat+'. Change address')}
   if(loggedIn()&&!S.addresses.length)return renderPinFirst();
+  if(checkout&&cartLines().length)return renderCheckout();
+  checkout=false;document.body.classList.remove('hasco');
   if(loggedIn()&&S.current.length&&!shopping&&!editId)renderDone();else renderShop();
   if(loggedIn()&&!S.customer.hasPin&&!render.askedPin){render.askedPin=true;setTimeout(openSetPin,600)}
 }
@@ -664,7 +754,7 @@ function heroLine(){
   const st=S.settings,now=new Date(),cut=new Date();cut.setHours(st.cutoffHour,0,0,0);
   const day=esc(dayWord());
   if(now<cut){const m=Math.max(1,Math.round((cut-now)/60000));
-    return 'Order in <span class="cdw"><span class="cd">'+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m</span>,</span> at your door '+day+' morning.'}
+    return 'Order by <span class="cdw"><span class="cd">'+cutLabel()+'</span>,</span> at your door '+day+' morning.'+(m<=60?' <span class="left">Only '+m+' min left</span>':'')}
   return 'Order now, at your door '+day+' morning.';
 }
 function dayWord(){const tm=new Date();tm.setDate(tm.getDate()+1);const ds=tm.getFullYear()+'-'+String(tm.getMonth()+1).padStart(2,'0')+'-'+String(tm.getDate()).padStart(2,'0');return S.deliveryDate===ds?'tomorrow':fmtDate(S.deliveryDate)}
@@ -758,10 +848,52 @@ function renderShop(){
     if(b.dataset.cat){if(b.dataset.cat===curCat&&!query.trim())return;curCat=b.dataset.cat;LS.set('veg_cat',curCat);refreshShop();const t=$('#shopBox').getBoundingClientRect().top;if(t<0)window.scrollBy({top:t-8,behavior:'smooth'});return}
     if(b.id==='stopEdit'){editId=null;shopping=true;cart={};return render()}
     if(b.id==='viewOrd'){shopping=false;render();return window.scrollTo(0,0)}
-    const id=b.dataset.p||b.dataset.m;if(!id)return;const it=S.items.find(i=>i.id===id);let q=cart[id]||0;
-    if(b.dataset.p)q=q?Math.min(it.max,q+it.step):(pick[id]||packsOf(it)[0]||it.min);else q=q-it.step<it.min-1e-9?0:q-it.step;
-    cart[id]=Math.round(q*1000)/1000;if(packsOf(it).some(v=>Math.abs(v-cart[id])<1e-9))pick[id]=cart[id];updateCard(it)};
+    const id=b.dataset.p||b.dataset.m;if(!id)return;updateCard(bump(id,!!b.dataset.p))};
   refreshShop();
+}
+/* one step more or less of an item in the bag */
+function bump(id,up){
+  const it=S.items.find(i=>i.id===id);let q=cart[id]||0;
+  if(up)q=q?Math.min(it.max,q+it.step):(pick[id]||packsOf(it)[0]||it.min);else q=q-it.step<it.min-1e-9?0:q-it.step;
+  cart[id]=Math.round(q*1000)/1000;if(packsOf(it).some(v=>Math.abs(v-cart[id])<1e-9))pick[id]=cart[id];return it;
+}
+const cutLabel=()=>{const h=S.settings.cutoffHour;return h>12?h-12+' PM':h+' AM'};
+function feeHint(){const z=S.zones||[];if(!z.length)return '';return 'Delivery from '+rs(Math.min(...z.map(x=>x.fee)))+' · free above '+rs(Math.min(...z.map(x=>x.free)))+' nearby'}
+/* ---------- checkout page ---------- */
+function goCheckout(){if(!cartLines().length)return;shopY=window.scrollY;checkout=true;try{history.pushState({co:1},'')}catch(e){}render();window.scrollTo(0,0)}
+function leaveCheckout(){if(history.state&&history.state.co)return history.back();checkout=false;render();window.scrollTo(0,shopY)}
+addEventListener('popstate',()=>{if(checkout&&!(history.state&&history.state.co)){checkout=false;if(S)render();window.scrollTo(0,shopY)}});
+const backSvg='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderCheckout(){
+  $('#bar').hidden=true;document.body.classList.remove('hasbar');document.body.classList.add('hasco');
+  const L=cartLines(),p=pricing(),eo=editOrder(),a=loggedIn()?curAddr():null,mn=minOrder();
+  const saved=L.reduce((s,l)=>s+(l.list-l.total),0);
+  const addr=a?'<div class="coaddr"><span class="dpin">'+pinSvg+'</span><div class="t"><b>'+esc(a.label)+'</b>'+esc(a.flat)+(a.landmark?', '+esc(a.landmark):'')+'<span>'+(a.rname?'To: '+esc(a.rname)+' · ':'')+esc(a.leaveAt||'At door')+'</span></div><button class="linkbtn" id="coAddr">Change</button></div>'
+    :'<div class="coaddr"><span class="dpin">'+pinSvg+'</span><div class="t"><b>Your delivery address</b><span>Next step: your name, number and a pin on the map. The delivery fee depends on your area.</span></div></div>';
+  const rows=L.map(l=>'<div class="coln"><div class="ph">'+itemImg(l.it)+'</div><div class="nm">'+esc(l.it.en)+'<small>'+esc(l.it.te)+'</small></div><div class="amt">'+(l.pct?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</div>'+
+    '<div class="stp"><span class="pct">'+(l.pct?l.pct+'% off':'')+'</span><div class="qty"><button data-m="'+esc(l.id)+'" aria-label="Less '+esc(l.it.en)+'">−</button><span>'+qtyText(l.qty,l.it.unit)+'</span><button data-p="'+esc(l.id)+'" aria-label="More '+esc(l.it.en)+'">+</button></div></div></div>').join('');
+  const fee=p.z?'<div class="r"><span>Delivery<small>'+(p.fee?'Add '+rs(p.z.free-p.sub)+' more for free delivery':'Free on orders above '+rs(p.z.free))+'</small></span><span>'+(p.fee?rs(p.fee):'Free')+'</span></div>'
+    :'<div class="r"><span>Delivery<small>'+(loggedIn()?'This address is outside our delivery area':esc(feeHint()))+'</small></span><span>'+(loggedIn()?'—':'Next step')+'</span></div>';
+  let lbl,dis=false,hint='';
+  if(!fresh){lbl='Updating today\'s prices…';dis=true}
+  else if(!loggedIn()){if(p.sub<mn){lbl='Add '+rs(mn-p.sub)+' more to continue';dis=true}else{lbl='Continue';hint='Next: your delivery details'}}
+  else if(!p.z){lbl='Choose an address we deliver to';dis=true}
+  else if(p.z.min>0&&p.sub<p.z.min){lbl='Add '+rs(p.z.min-p.sub)+' more (minimum '+rs(p.z.min)+')';dis=true}
+  else{lbl=(eo?'Save changes':'Place order')+(p.due?' · Pay '+rs(p.due):eo?'':' · paid from wallet');hint=p.due?'You\'ll pay with any UPI app on the next screen':'Nothing to pay now'}
+  $('#app').innerHTML='<div class="co"><div class="cohead"><button class="back" id="coBack" aria-label="Back to shop">'+backSvg+'</button><div><h2>'+(eo?'Edit your order':'Your order')+'</h2><p class="note">Delivery '+esc(fmtDate(S.deliveryDate))+' morning · change or skip until '+cutLabel()+'</p></div></div>'+
+    '<section class="cosec"><h3>Deliver to</h3>'+addr+'</section>'+
+    '<section class="cosec"><h3>Items ('+L.length+')</h3>'+rows+'<button class="linkbtn coadd" id="coMore">+ Add more items</button></section>'+
+    '<section class="cosec cosum"><h3>Bill</h3><div class="r"><span>Items total</span><span>'+rs(p.sub)+'</span></div>'+(saved?'<div class="r save"><span>You save</span><span>'+rs(saved)+'</span></div>':'')+fee+
+    (p.credit?'<div class="r save"><span>Wallet credit used</span><span>−'+rs(p.credit)+'</span></div>':'')+
+    '<div class="r tot"><span>'+(p.z?(p.due?'To pay':'Paid from wallet'):'Items total')+'</span><b>'+rs(p.z?p.due:p.sub)+'</b></div></section>'+
+    '<p class="coinfo">Prices are today\'s rates. If anything is short at the market, we refund it to your wallet the same morning.</p></div>'+
+    '<div class="coact"><div class="in2"><button class="btn" id="coGo"'+(dis?' disabled':'')+'>'+lbl+'</button>'+(hint?'<small>'+hint+'</small>':'')+'</div></div>';
+  $('#app').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='coBack'||b.id==='coMore')return leaveCheckout();
+    if(b.id==='coAddr')return openAddrPicker();
+    if(b.id==='coGo'){if(b.disabled)return;return loggedIn()?placeOrder():openCheckout()}
+    const id=b.dataset.p||b.dataset.m;if(!id)return;bump(id,!!b.dataset.p);
+    if(!cartLines().length)return leaveCheckout();renderCheckout()};
 }
 const stockFirst=(a,b)=>(b.avail?1:0)-(a.avail?1:0);
 function refreshShop(){
@@ -806,18 +938,19 @@ function renderBar(){
   const nI=cartLines().length,zf=p.z||S.zones[0];cta.className='btn';
   $('#tot').textContent=nI?nI+' item'+(nI>1?'s':''):'Your bag';$('#cnt').textContent=nI?rs(p.z&&p.sub>=mn?p.total:p.sub):'is empty';
   $('#fill').style.width=Math.min(100,zf?p.sub/zf.free*100:0)+'%';$('#meter').classList.toggle('ok',!!zf&&p.sub>=zf.free);
-  if(!fresh){note.textContent='Updating today\'s prices…';cta.disabled=true;cta.textContent='Place order';return}
-  if(loggedIn()&&!p.z){note.textContent='This address is outside our delivery area.';cta.disabled=true;cta.textContent='Place order';return}
-  if(!p.sub||p.sub<mn){note.textContent=p.sub?'Add '+rs(mn-p.sub)+' more (minimum '+rs(mn)+')':(mn>0?'Minimum order '+rs(mn):'Add vegetables to order');cta.disabled=true;cta.textContent=loggedIn()?'Place order':'Checkout';}
-  else if(!loggedIn()){note.textContent=zf&&p.sub<zf.free?'Add '+rs(zf.free-p.sub)+' more for free delivery nearby':'Free delivery in nearby areas';cta.disabled=false;cta.textContent='Checkout';}
-  else{note.textContent=(p.fee?'Add '+rs(p.z.free-p.sub)+' more for free delivery':'Free delivery unlocked')+(p.credit?' · '+rs(p.credit)+' from wallet':'');cta.disabled=false;
-    cta.textContent=eo?'Save changes':(p.due?'Place order · Pay '+rs(p.due):'Place order');}
-  cta.onclick=()=>{if(cta.disabled)return;if(!loggedIn())return openCheckout();placeOrder()};
+  const go=eo?'Review changes':'Checkout';
+  if(!fresh){note.textContent='Updating today\'s prices…';cta.disabled=true;cta.textContent=go}
+  else if(loggedIn()&&!p.z){note.textContent='This address is outside our delivery area.';cta.disabled=true;cta.textContent=go}
+  else if(!p.sub||p.sub<mn){note.textContent=p.sub?'Add '+rs(mn-p.sub)+' more (minimum '+rs(mn)+')':(mn>0?'Minimum order '+rs(mn):'Add vegetables to order');cta.disabled=true;cta.textContent=go}
+  else if(!loggedIn()){note.textContent=zf&&p.sub<zf.free?'Add '+rs(zf.free-p.sub)+' more for free delivery nearby':'Free delivery nearby · exact fee at checkout';cta.disabled=false;cta.textContent=go}
+  else{note.textContent=(p.fee?'Incl. '+rs(p.fee)+' delivery · add '+rs(p.z.free-p.sub)+' more for free':'Free delivery unlocked')+(p.credit?' · '+rs(p.credit)+' from wallet':'');cta.disabled=false;cta.textContent=go}
+  cta.onclick=()=>{if(!cta.disabled)goCheckout()};
+  bar.querySelector('.bl').onclick=()=>{if(!cta.disabled)goCheckout()};
 }
 function placeOrder(){
-  const cta=$('#cta');cta.disabled=true;
-  act(['Checking prices…','Saving your order…','Confirming with the shop…','Almost done…'],api('placeOrder',me.phone,me.token,cartLines().map(l=>({id:l.id,qty:l.qty})),curAddr().id,editId||''))
-    .then(r=>{setS(r);editId=null;shopping=true;cart={};justPlaced=true;render();window.scrollTo(0,0);if(r.payment)setTimeout(()=>openPay(r.payment),350)}).catch(e=>{cta.disabled=false;err(e)});
+  const cta=$('#coGo')||$('#cta');cta.disabled=true;const wasEdit=!!editId;
+  act(['Checking prices…','Saving your order…','Confirming with the shop…','Almost done…'],api('placeOrder',me.phone,me.token,cartLines().map(l=>({id:l.id,qty:l.qty})),curAddr().id,editId||''),{stay:1,sub:'Saving your order, please keep this open'})
+    .then(r=>{setS(r);editId=null;shopping=true;cart={};justPlaced=true;checkout=false;try{if(history.state&&history.state.co)history.replaceState(null,'')}catch(e){}render();window.scrollTo(0,0);if(r.payment)setTimeout(()=>openPay(r.payment),350);else thanks({title:wasEdit?'Order updated!':'Order placed!',line:'Paid from your wallet. Nothing more to pay.',when:'Arriving <b>'+esc(fmtDate(S.deliveryDate))+'</b> morning'})}).catch(e=>{cta.disabled=false;err(e)});
 }
 /* ---------- checkout for new customers ---------- */
 function afterAuth(r,phone,msg){me={phone,token:r.token};LS.set('veg_me',me);setS(r.init);if(!S.addresses.some(a=>a.id===selAddr))setAddr((S.addresses[0]||{}).id);closeSheet();render();if(msg)toast(msg)}
@@ -827,19 +960,20 @@ function loginForm(host,onDone){
   '<button class="btn full" id="l_go" style="margin-top:14px">Log in</button>'+
   '<p class="note" style="text-align:center">Forgot your PIN? <a href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent('Hi, I forgot my PIN. My number is ')+'" target="_blank" rel="noopener">WhatsApp us</a> and we\'ll reset it.</p>';
   const go=()=>{const ph=$('#l_ph').value.trim(),pin=$('#l_pin').value;if(!/^[6-9]\d{9}$/.test(ph))return toast('Enter a valid 10-digit mobile number');if(!/^\d{4}$/.test(pin))return toast('Enter your 4-digit PIN');
-    act(['Logging you in…'],api('login',ph,pin)).then(r=>{LS.set('veg_last',ph);afterAuth(r,ph,'Welcome back, '+r.init.customer.name.split(' ')[0]+'!');onDone&&onDone()}).catch(err)};
+    act(['Connecting to the shop…','Checking your PIN…','Loading your account…'],api('login',ph,pin),{stay:1,slow:'Taking a little longer than usual, still working…'}).then(r=>{LS.set('veg_last',ph);afterAuth(r,ph,'Welcome back, '+r.init.customer.name.split(' ')[0]+'!');onDone&&onDone()}).catch(err)};
   $('#l_go').onclick=go;$('#l_pin').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function openLogin(){openCheckout({login:true})}
 function openCheckout(o){
   o=o||{};const lg=!!o.login;
-  sheet('<h2>'+(lg?'Welcome':'Almost done')+'</h2><div class="tabs"><button data-t="old">'+(lg?'Log in':'I have an account')+'</button><button data-t="new">'+(lg?'Create account':'I\'m new here')+'</button></div><div id="coBody"></div>');
+  sheet('<h2>'+(lg?'Welcome':'Your delivery details')+'</h2><div class="tabs"><button data-t="old">'+(lg?'Log in':'I have an account')+'</button><button data-t="new">'+(lg?'Create account':'I\'m new here')+'</button></div><div id="coBody"></div>');
   const draw=t=>{document.querySelectorAll('#sheetIn .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const host=$('#coBody');
     if(t==='old')return loginForm(host);
     host.innerHTML='<p class="note">One-time details so we can deliver. You won\'t type these again.</p><div id="af3"></div><p class="note">We use these details only to deliver your orders and never share them.</p>';
-    addrForm($('#af3'),null,{withName:true,withPin:true,submit:lg?'Create account':'Continue to payment',onSubmit:d=>{const c={name:d.name,phone:d.phone,pin:d.pin,addr:d};delete d.name;delete d.phone;delete d.pin;
-      act(['Creating your account…','Saving your address…','Almost done…'],api('register',c)).then(r=>{LS.set('veg_last',c.phone);afterAuth(r,c.phone,lg?'Account created. Welcome!':'');
-        if(lg)return;const p=pricing();if(p.z&&p.z.min>0&&p.sub<p.z.min)return toast('Minimum order for your address is '+rs(p.z.min)+'. Add '+rs(p.z.min-p.sub)+' more.');placeOrder()}).catch(err)}});
+    addrForm($('#af3'),null,{withName:true,withPin:true,submit:'Create account',onSubmit:d=>{const c={name:d.name,phone:d.phone,pin:d.pin,addr:d};delete d.name;delete d.phone;delete d.pin;
+      /* the order is not placed here: the checkout page comes back with the real delivery fee */
+      act(['Creating your account…','Saving your address…','Almost done…'],api('register',c),{stay:1,sub:'Creating your account, please keep this open'}).then(r=>{LS.set('veg_last',c.phone);
+        afterAuth(r,c.phone,checkout?'Account created. Check your bill, then place your order.':'Account created. Welcome!')}).catch(err)}});
   };
   $('#sheetIn').onclick=e=>{const b=e.target.closest('.tabs button');if(b)draw(b.dataset.t)};draw(lg?(o.tab||'old'):'new');
 }
@@ -862,21 +996,35 @@ function upiApps(p){
   return{link,apps:ios?[['Google Pay','gpay://upi/pay?'+q],['PhonePe','phonepe://pay?'+q],['Paytm','paytmmp://pay?'+q],['BHIM','bhim://upi/pay?'+q]]
     :[['Google Pay',and('com.google.android.apps.nbu.paisa.user')],['PhonePe',and('com.phonepe.app')],['Paytm',and('net.one97.paytm')],['BHIM',and('in.org.npci.upiapp')],['Other UPI app',link]]};
 }
+/* App icons on the pay screen. Files live in img/upi/ (see README there); swap a file or change a path here. sq = square icon, big = wide logo on a square canvas, otherwise a wide logo. */
+const UPI_ICONS={'Google Pay':{src:'img/upi/gpay.png',big:1},'PhonePe':{src:'img/upi/phonepe.svg',sq:1},'Paytm':{src:'img/upi/paytm.svg',sq:1},'BHIM':{src:'img/upi/bhim.svg'},'Other UPI app':{src:'img/upi/upi.svg'}};
+function upiTile(a){const ic=UPI_ICONS[a[0]]||{};
+  return '<a class="upi" target="_top" href="'+esc(a[1])+'"><span class="ic'+(ic.sq?' sq':ic.big?' big':'')+'">'+(ic.src?'<img src="'+esc(ic.src)+'" alt="" onerror="this.remove()">':'')+'</span>'+esc(a[0])+'</a>'}
+/* ---------- thank-you screen (after "I've paid", or an order fully paid from the wallet) ---------- */
+function thanks(o){
+  const t=$('#thx');clearTimeout(thanks.t);
+  t.innerHTML='<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60"/><path d="M36 62l16 16 32-34"/></svg><h2 id="thxT">'+esc(o.title)+'</h2><p>'+o.line+'</p>'+(o.when?'<div class="when2">'+o.when+'</div>':'')+'<button class="btn" id="thxGo">Done</button>';
+  t.hidden=false;const done=()=>{clearTimeout(thanks.t);t.hidden=true;t.innerHTML=''};
+  $('#thxGo').onclick=done;$('#thxGo').focus();thanks.t=setTimeout(done,4500);
+}
+const firstName=()=>S&&S.customer?S.customer.name.trim().split(/\s+/)[0]:'';
 function openPay(p){
   const st=S.settings,u=upiApps(p),paise=Math.round((p.due-p.payable)*100),top=p.kind==='Topup';
-  sheet('<h2>'+(top?'Add '+rs(p.due)+' to your wallet':'Pay for your order')+'</h2>'+
-  '<div class="payhead"><div><span class="note">Payment ID</span><b>'+esc(p.id)+'</b></div><div style="text-align:right"><span class="note">Amount</span><b class="amt">₹'+p.payable.toFixed(2)+'</b></div></div>'+
-  (paise>0?'<p class="note">Includes a '+paise+' paise discount: the exact amount lets us match your payment quickly.</p>':'')+
-  '<p style="margin:14px 0 6px"><b>1.</b> Pay with your UPI app</p><div class="apps">'+u.apps.map(a=>'<a class="btn alt" target="_top" href="'+esc(a[1])+'">'+esc(a[0])+'</a>').join('')+'</div>'+
+  sheet('<div class="paysheet"><h2>'+(top?'Add money to your wallet':'Pay for your order')+'</h2>'+
+  '<div class="paytop"><div class="k">'+(top?'Amount to add':'Amount to pay')+'</div><div class="a">₹'+p.payable.toFixed(2)+'</div><div class="id">Payment ID <b>'+esc(p.id)+'</b></div>'+
+  (paise>0?'<p class="pz">'+paise+' paise less than '+rs(p.due)+', so we can match your payment quickly.</p>':'')+'</div>'+
+  '<div class="paystep"><i>1</i>Pay with your UPI app</div><div class="upis">'+u.apps.map(upiTile).join('')+'</div>'+
   '<details class="alt"><summary>App not opening? Other ways to pay</summary><p class="note" style="margin:10px 0 4px">Pay <b>₹'+p.payable.toFixed(2)+'</b> to our UPI ID, and add <b>'+esc(p.id)+'</b> in the note if your app allows:</p>'+
   '<div class="copyrow"><input id="t_upi" readonly value="'+esc(st.upiId)+'"><button class="btn" id="t_copy" type="button">Copy</button></div><div id="qr"></div><p class="note" style="text-align:center">Long-press the code to save it, then in your UPI app tap Scan → upload from gallery.</p></details>'+
-  '<p style="margin:16px 0 6px"><b>2.</b> Come back here and tap</p><button class="btn full" id="paid">I\'ve paid</button>'+
+  '<div class="paystep"><i>2</i>Come back here and tap</div><button class="btn full" id="paid">I\'ve paid</button>'+
   '<p style="text-align:center;margin:8px 0 0"><button class="linkbtn" id="later">'+(top?'Cancel':'Pay later')+'</button></p>'+
-  (top?'':'<p class="note">Please pay before '+(st.cutoffHour>12?st.cutoffHour-12+' PM':st.cutoffHour+' AM')+' so we can buy your vegetables at the mandi.</p>'));
+  (top?'':'<p class="payfoot">Your order is saved. Please pay before '+cutLabel()+' so we can buy your vegetables at the mandi.</p>')+'</div>');
   const qr=$('#qr');if(window.QRCode){new QRCode(qr,{text:u.link,width:170,height:170})}else qr.remove();
   $('#t_copy').onclick=()=>{const i=$('#t_upi');i.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}
     (navigator.clipboard?navigator.clipboard.writeText(st.upiId).then(()=>true,()=>ok):Promise.resolve(ok)).then(r=>toast(r||ok?'UPI ID copied':'Select and copy the UPI ID'))};
-  $('#paid').onclick=()=>act(['Letting us know…'],api('iPaid',me.phone,me.token,p.id)).then(r=>{setS(r);closeSheet();render();toast(top?'Thanks! Your wallet updates once we confirm the payment.':'Thanks! We\'ll confirm your payment shortly.')}).catch(err);
+  $('#paid').onclick=()=>act(['Connecting to the shop…','Letting us know you\'ve paid…','Almost done…'],api('iPaid',me.phone,me.token,p.id),{stay:1,slow:'Taking a little longer than usual, still working…'}).then(r=>{setS(r);closeSheet();render();
+    thanks({title:'Thank you'+(firstName()?', '+firstName():'')+'!',line:'We\'ve noted your payment of <b>₹'+p.payable.toFixed(2)+'</b>. We\'ll confirm it by morning.',
+      when:top?'Your wallet updates once we confirm':'Arriving <b>'+esc(fmtDate(S.deliveryDate))+'</b> morning'})}).catch(err);
   $('#later').onclick=()=>{closeSheet();if(!top)toast('Order saved. You can pay any time before cutoff from this screen.')};
 }
 function openTopup(amt){
@@ -885,7 +1033,7 @@ function openTopup(amt){
   '<label for="t_amt">Amount (minimum '+rs(min)+')</label><input id="t_amt" inputmode="numeric" value="'+amt+'"><button class="btn full" id="t_go" style="margin-top:14px">Continue to pay</button>');
   $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#t_amt').value=b.dataset.a;$('#chips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#t_go').onclick=()=>{const v=Math.round(+$('#t_amt').value||0);if(v<min)return toast('Minimum top-up is '+rs(min));
-    act(['Creating your payment…'],api('requestTopup',me.phone,me.token,v)).then(r=>{setS(r);render();openPay(r.payment)}).catch(err)};
+    act(['Creating your payment…'],api('requestTopup',me.phone,me.token,v),{stay:1,sub:'Creating your payment, please keep this open'}).then(r=>{setS(r);render();openPay(r.payment)}).catch(err)};
 }
 /* ---------- order placed ---------- */
 function payLine(o){
@@ -978,7 +1126,7 @@ function openProfile(){
   '<button data-m="out" class="out"><b>Log out</b><span>Use your number and PIN to log in again</span></button></div>');
   $('#sheetIn').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
     if(m==='orders')return openHistory('o');if(m==='wallet')return openHistory('w');if(m==='add')return openTopup(500);if(m==='addr')return openAddrPicker();
-    if(m==='out')act(['Logging out…'],api('logout',me.phone,me.token)).then(r=>{me={};LS.set('veg_me',{});cart={};editId=null;shopping=true;setS(r);closeSheet();render();toast('Logged out.')}).catch(err)};
+    if(m==='out')act(['Connecting to the shop…','Logging you out…'],api('logout',me.phone,me.token),{stay:1,slow:'Taking a little longer than usual, still working…'}).then(r=>{me={};LS.set('veg_me',{});cart={};editId=null;shopping=true;setS(r);closeSheet();render();toast('Logged out.')}).catch(err)};
 }
 $('#meBtn').onclick=openProfile;
 
