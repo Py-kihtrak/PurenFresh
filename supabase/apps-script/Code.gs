@@ -47,7 +47,8 @@ const SEED_CATS = [
   ["Leafy Greens & Herbs", "ఆకుకూరలు", "leaf", "", 3],
   ["Beans, Roots & Florets", "చిక్కుళ్ళు & దుంపలు", "roots", "", 4],
   ["Salads & Exotic", "సలాడ్ & ఎక్సోటిక్", "salad", "", 5],
-  ["Fruits & Pooja Essentials", "పండ్లు & పూజ సామగ్రి", "fruit", "", 6]
+  ["Fruits & Pooja Essentials", "పండ్లు & పూజ సామగ్రి", "fruit", "", 6],
+  ["Cut Veg Mixes", "కట్ కూరగాయల మిక్స్", "mix", "", 7]
 ];
 // Delivery areas. Polygon = GeoJSON polygon coordinates [[[lng,lat],...]] (extra rings = holes).
 // Lower Tier wins where areas overlap. Active N keeps a row as a placeholder. Blank Polygon = circle of MaxKm.
@@ -117,7 +118,10 @@ const SEED_ITEMS = [
   ["COCONUT", "కొబ్బరికాయ", "Coconut", "pc", 1, 1, 6, 50, "Y", 57, "", "", "Fruits & Pooja Essentials", "Kobbari Kaya", "coconut, pooja coconut, kobbari kaya, nariyal, కొబ్బరికాయ", "", "", ""],
   ["TENDER-COCONUT", "కొబ్బరి బొండం", "Tender Coconut", "pc", 1, 1, 6, 50, "Y", 58, "", "", "Fruits & Pooja Essentials", "Kobbari Bondam", "tender coconut, coconut water, kobbari bondam, కొబ్బరి బొండం", "Medium size", "", ""],
   ["BANANA-LEAF", "అరటి ఆకు", "Banana Leaf", "pc", 1, 1, 6, 50, "Y", 59, "", "", "Fruits & Pooja Essentials", "Arati Aku", "banana leaf, pooja leaf, arati aku, అరటి ఆకు", "", "", ""],
-  ["BETEL-LEAF", "తమలపాకు", "Betel Leaf", "pack", 1, 1, 6, 50, "Y", 60, "", "", "Fruits & Pooja Essentials", "Tamalapaku", "betel leaf, paan leaf, tamalapaku, తమలపాకు", "10 pcs", "", ""]
+  ["BETEL-LEAF", "తమలపాకు", "Betel Leaf", "pack", 1, 1, 6, 50, "Y", 60, "", "", "Fruits & Pooja Essentials", "Tamalapaku", "betel leaf, paan leaf, tamalapaku, తమలపాకు", "10 pcs", "", ""],
+  ["PULAO-MIX", "పులావ్ మిక్స్", "Pulao Mix", "pack", 1, 1, 6, 60, "Y", 61, "", "", "Cut Veg Mixes", "Pulao Mix", "pulao mix, pulav, veg pulao, mixed vegetables, cut vegetables, ready cut, పులావ్ మిక్స్", "Carrot, beans, peas, potato", "", ""],
+  ["BIRYANI-MIX", "బిర్యానీ మిక్స్", "Biryani Mix", "pack", 1, 1, 6, 70, "Y", 62, "", "", "Cut Veg Mixes", "Biryani Mix", "biryani mix, veg biryani, mixed vegetables, cut vegetables, ready cut, బిర్యానీ మిక్స్", "Carrot, beans, peas, potato, cauliflower, mint, coriander", "", ""],
+  ["SAMBAR-MIX", "సాంబార్ మిక్స్", "Sambar Mix", "pack", 1, 1, 6, 60, "Y", 63, "", "", "Cut Veg Mixes", "Sambar Mix", "sambar mix, sambar vegetables, sambar kooralu, mixed vegetables, cut vegetables, ready cut, సాంబార్ మిక్స్, సాంబార్ కూరగాయలు", "Drumstick, brinjal, pumpkin, gourd", "", ""]
 ];
 const FEE_ID = 'FEE';
 
