@@ -928,7 +928,7 @@ function itemImg(it){
   const fb=esc(icon(it.icon,it.en));
   if(/^https?:/.test(it.image||''))return '<img src="'+esc(it.image)+'" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=this.dataset.f" data-f="'+fb+'">';
   const n=esc(it.image||(it.id+'.webp'));
-  return '<img src="img/320/'+n+'" srcset="img/160/'+n+' 160w, img/320/'+n+' 320w" sizes="(max-width:600px) 34vw, 180px" width="320" height="320" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')" onerror="this.outerHTML=this.dataset.f" data-f="'+fb+'">';
+  return '<img src="img/320/'+n+'?v=2" srcset="img/160/'+n+'?v=2 160w, img/320/'+n+'?v=2 320w" sizes="(max-width:600px) 34vw, 180px" width="320" height="320" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')" onerror="this.outerHTML=this.dataset.f" data-f="'+fb+'">';
 }
 const pick={};
 const packsOf=it=>it.unit==='kg'&&it.avail?[0.25,0.5,1,2].filter(v=>v>=it.min-1e-9&&v<=it.max+1e-9).slice(0,3):[];
@@ -940,7 +940,8 @@ function cardBody(it){
   if(P.length){const sel=q||pick[it.id]||P[0],pp=priceOf(it,sel);
     price='<div><b>'+rs(pp.total)+'</b>'+(pp.pct?' <s>'+rs(pp.list)+'</s>':'')+'</div><div><span>for '+qtyText(sel,'kg')+'</span>'+(pp.pct?' <em>'+pp.pct+'% less</em>':'')+'</div>';
     seg='<div class="seg" role="group" aria-label="Pack size for '+esc(it.en)+'">'+P.map(v=>'<button data-pk="'+esc(it.id)+'" data-v="'+v+'" class="'+(on(v)?'on':'')+'" aria-pressed="'+on(v)+'">'+qtyText(v,'kg')+'</button>').join('')+'</div>';}
-  else{price='<div><b>'+rs(it.price)+'</b></div><div><span>per '+unitWord(it.unit)+'</span></div>';seg='<div class="seg one"><span>1 '+unitWord(it.unit)+'</span></div>';}
+  else{const m=it.min>1?it.min:1,w=m===1?unitWord(it.unit):unitWord(it.unit)+(it.unit==='bunch'?'es':'s');
+    price='<div><b>'+rs(priceOf(it,m).total)+'</b></div><div><span>'+(m>1?'for '+m+' '+w:'per '+unitWord(it.unit))+'</span></div>';seg='<div class="seg one"><span>'+m+' '+w+'</span></div>';}
   const ctl=q>0?'<div class="stp"><button data-m="'+esc(it.id)+'" aria-label="Less '+esc(it.en)+'">−</button><span>'+qtyText(q,it.unit)+'</span><button data-p="'+esc(it.id)+'" aria-label="More '+esc(it.en)+'">+</button></div>':'<button class="add" data-p="'+esc(it.id)+'">+ Add</button>';
   return '<div class="gp">'+price+'</div>'+seg+'<div class="act">'+ctl+'</div>';
 }
