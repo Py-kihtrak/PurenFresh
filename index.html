@@ -551,6 +551,18 @@ body.hasco #cta,body.hasco .waf{display:none}
 @keyframes tdraw{from{stroke-dashoffset:var(--d,190)}}
 @keyframes sxf{from{transform:translateX(26px);opacity:0}}
 @keyframes sxb{from{transform:translateX(-26px);opacity:0}}
+/* ===== card badge, add-to-bag, photo pills, receipt checkout ===== */
+.fly{position:fixed;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.28);overflow:hidden;z-index:34;pointer-events:none;transition:transform .5s cubic-bezier(.5,-.1,.6,1),opacity .5s}.fly img{width:100%;height:100%;object-fit:cover}
+.rail button img{border:1px solid var(--line)}
+.meter i,.cometer i{background:var(--amber)}.meter.ok i,.cometer.ok i{background:#3d9a58}
+.cometer{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0 6px}.cometer i{display:block;height:100%;border-radius:3px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.coslot{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--leaf) 11%,var(--card))}
+.coslot .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--leafbg);color:var(--onleaf)}
+.coslot b{display:block;font-size:15px}.coslot small{color:var(--mute);font-size:12.5px}
+.cosec{box-shadow:0 1px 2px rgba(26,28,25,.05),0 6px 16px rgba(26,28,25,.05);border-color:transparent}
+.cosum .r.tot{border-top:1px dashed var(--line);margin-top:6px;padding-top:12px}.cosum .r.tot b{font-size:22px}
+@media (prefers-reduced-motion:no-preference){#bar .tot.bump{animation:bagbump .35s cubic-bezier(.2,1.5,.4,1)}@keyframes bagbump{40%{transform:scale(1.14)}}}
+@media (prefers-reduced-motion:reduce){.fly{display:none}}
 </style>
 </head>
 <body>
@@ -760,7 +772,7 @@ function catIcon(c){
   return '<svg viewBox="0 0 36 36" aria-hidden="true">'+(I[c.icon]||'<circle cx="18" cy="18" r="18" fill="#fff"/><text x="18" y="24" text-anchor="middle" font-size="16" fill="#1d7a3a" font-weight="700">'+esc((c.name||'?').slice(0,1))+'</text>')+'</svg>';
 }
 /* shop groups shown as pills; each matches sheet categories by keyword */
-const GROUPS=[{name:'All items',m:null},{name:'Daily essentials',m:/daily essential/i},{name:'Cut mixes',m:/mix/i},{name:'Leafy vegetables',m:/leaf|green|herb/i},{name:'Fruits',m:/fruit/i}];
+const GROUPS=[{name:'All items',m:null,ph:'CARROT'},{name:'Daily essentials',m:/daily essential/i,ph:'BANGALORE-TOMATO'},{name:'Cut mixes',m:/mix/i,ph:'PULAO-MIX'},{name:'Leafy vegetables',m:/leaf|green|herb/i,ph:'AMARANTH-LEAVES'},{name:'Fruits',m:/fruit/i,ph:'BANANAS'}];
 const inGroup=(it,g)=>!g.m||g.m.test(it.cat||'');
 function catOf(it){const C=S.cats||[];return C.some(c=>c.name===it.cat)?it.cat:(C[0]||{}).name}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3400)}
@@ -945,9 +957,10 @@ function cardBody(it){
   const ctl=q>0?'<div class="stp"><button data-m="'+esc(it.id)+'" aria-label="Less '+esc(it.en)+'">−</button><span>'+qtyText(q,it.unit)+'</span><button data-p="'+esc(it.id)+'" aria-label="More '+esc(it.en)+'">+</button></div>':'<button class="add" data-p="'+esc(it.id)+'">+ Add</button>';
   return '<div class="gp">'+price+'</div>'+seg+'<div class="act">'+ctl+'</div>';
 }
+const discTag=it=>{if(it.unit!=='kg'||!it.avail)return '';const a=it.off1||0,b=it.off2||0;return a>0?'<span class="ftag">'+a+'% off at 1 kg</span>':b>0?'<span class="ftag">'+b+'% off at 2 kg</span>':''};
 const cardCls=it=>'gi'+(it.avail?'':' off')+(cart[it.id]>0?' in':'');
 function itemCard(it){
-  return '<div class="'+cardCls(it)+'" data-id="'+esc(it.id)+'"><div class="gimg">'+itemImg(it)+'</div><div class="gn">'+esc(it.en)+'</div><div class="gt">'+esc(it.te)+'</div>'+(it.note?'<div class="gnote">'+esc(it.note)+'</div>':'')+'<div class="gb">'+cardBody(it)+'</div></div>';
+  return '<div class="'+cardCls(it)+'" data-id="'+esc(it.id)+'"><div class="gimg">'+itemImg(it)+discTag(it)+'</div><div class="gn">'+esc(it.en)+'</div><div class="gt">'+esc(it.te)+'</div>'+(it.note?'<div class="gnote">'+esc(it.note)+'</div>':'')+'<div class="gb">'+cardBody(it)+'</div></div>';
 }
 /* change one card's price/buttons without touching its photo */
 function updateCard(it){
@@ -980,9 +993,17 @@ function renderShop(){
     if(b.dataset.cat){if(b.dataset.cat===curCat&&!query.trim())return;curCat=b.dataset.cat;LS.set('veg_cat',curCat);refreshShop();const t=$('#shopBox').getBoundingClientRect().top;if(t<0)window.scrollBy({top:t-8,behavior:'smooth'});return}
     if(b.id==='stopEdit'){editId=null;shopping=true;cart={};return render()}
     if(b.id==='viewOrd'){shopping=false;render();return window.scrollTo(0,0)}
-    const id=b.dataset.p||b.dataset.m;if(!id)return;updateCard(bump(id,!!b.dataset.p))};
+    const id=b.dataset.p||b.dataset.m;if(!id)return;const card=b.closest('.gi');updateCard(bump(id,!!b.dataset.p));if(b.dataset.p)flyToBag(card)};
   refreshShop();
 }
+/* the photo hops into the bag bar and the bag total bumps */
+function flyToBag(card){const t=$('#bar .tot'),img=card&&card.querySelector('.gimg img.ok');if(!t)return;
+  const pop=()=>{t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')};
+  if(!img||reduced())return pop();
+  const a=img.getBoundingClientRect(),b=t.getBoundingClientRect(),f=document.createElement('div');f.className='fly';
+  f.style.cssText='left:'+(a.left+a.width/2-22)+'px;top:'+(a.top+a.height/2-22)+'px';f.innerHTML='<img src="'+img.currentSrc+'" alt="">';document.body.appendChild(f);
+  requestAnimationFrame(()=>{f.style.transform='translate('+(b.left+16-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.45)';f.style.opacity='.5'});
+  setTimeout(()=>{f.remove();pop()},520)}
 /* one step more or less of an item in the bag */
 function bump(id,up){
   const it=S.items.find(i=>i.id===id);let q=cart[id]||0;
@@ -1005,7 +1026,7 @@ function renderCheckout(){
     :'<div class="coaddr"><span class="dpin">'+pinSvg+'</span><div class="t"><b>Your delivery address</b><span>Next step: your name, number and a pin on the map. The delivery fee depends on your area.</span></div></div>';
   const rows=L.map(l=>'<div class="coln"><div class="ph">'+itemImg(l.it)+'</div><div class="nm">'+esc(l.it.en)+'<small>'+esc(l.it.te)+'</small></div><div class="amt">'+(l.pct?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</div>'+
     '<div class="stp"><span class="pct">'+(l.pct?l.pct+'% off':'')+'</span><div class="qty"><button data-m="'+esc(l.id)+'" aria-label="Less '+esc(l.it.en)+'">−</button><span>'+qtyText(l.qty,l.it.unit)+'</span><button data-p="'+esc(l.id)+'" aria-label="More '+esc(l.it.en)+'">+</button></div></div></div>').join('');
-  const fee=p.z?'<div class="r"><span>Delivery<small>'+(p.fee?'Add '+rs(p.z.free-p.sub)+' more for free delivery':'Free on orders above '+rs(p.z.free))+'</small></span><span>'+(p.fee?rs(p.fee):'Free')+'</span></div>'
+  const fee=p.z?'<div class="r"><span>Delivery<small>'+(p.fee?'Add '+rs(p.z.free-p.sub)+' more for free delivery':'Free delivery unlocked')+'</small></span><span>'+(p.fee?rs(p.fee):'Free')+'</span></div><div class="cometer'+(p.fee?'':' ok')+'" aria-hidden="true"><i style="width:'+Math.min(100,p.sub/p.z.free*100)+'%"></i></div>'
     :'<div class="r"><span>Delivery<small>'+(loggedIn()?'This address is outside our delivery area':esc(feeHint()))+'</small></span><span>'+(loggedIn()?'—':'Next step')+'</span></div>';
   let lbl,dis=false,hint='';
   if(!fresh){lbl='Updating today\'s prices…';dis=true}
@@ -1013,7 +1034,7 @@ function renderCheckout(){
   else if(!p.z){lbl='Choose an address we deliver to';dis=true}
   else if(p.z.min>0&&p.sub<p.z.min){lbl='Add '+rs(p.z.min-p.sub)+' more (minimum '+rs(p.z.min)+')';dis=true}
   else{lbl=(eo?'Save changes':'Place order')+(p.due?' · Pay '+rs(p.due):eo?'':' · paid from wallet');hint=p.due?'You\'ll pay with any UPI app on the next screen':'Nothing to pay now'}
-  $('#app').innerHTML='<div class="co"><div class="cohead"><button class="back" id="coBack" aria-label="Back to shop">'+backSvg+'</button><div><h2>'+(eo?'Edit your order':'Your order')+'</h2><p class="note">Delivery '+esc(fmtDate(S.deliveryDate))+' morning · change or skip until '+cutLabel()+'</p></div></div>'+
+  $('#app').innerHTML='<div class="co"><div class="cohead"><button class="back" id="coBack" aria-label="Back to shop">'+backSvg+'</button><div><h2>'+(eo?'Edit your order':'Your order')+'</h2></div></div><div class="coslot"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Delivery '+esc(dayWord())+' morning</b><small>'+esc(fmtDate(S.deliveryDate))+' · change or skip until '+cutLabel()+'</small></div></div>'+
     '<section class="cosec"><h3>Deliver to</h3>'+addr+'</section>'+
     '<section class="cosec"><h3>Items ('+L.length+')</h3>'+rows+'<button class="linkbtn coadd" id="coMore">+ Add more items</button></section>'+
     '<section class="cosec cosum"><h3>Bill</h3><div class="r"><span>Items total</span><span>'+rs(p.sub)+'</span></div>'+(saved?'<div class="r save"><span>You save</span><span>'+rs(saved)+'</span></div>':'')+fee+
@@ -1037,7 +1058,7 @@ function refreshShop(){
   }else{
     box.classList.remove('q');const G=GROUPS.find(g=>g.name===curCat)||GROUPS[0];curCat=G.name;shown=S.items.filter(it=>inGroup(it,G)).sort(stockFirst);
     $('#catsBox').innerHTML=GROUPS.map(g=>{const n=S.items.filter(it=>inGroup(it,g)&&cart[it.id]>0).length;
-      return '<button aria-current="'+(g.name===curCat?'true':'false')+'" class="'+(g.name===curCat?'on':'')+'" data-cat="'+esc(g.name)+'"><span>'+esc(g.name)+'</span>'+(n?'<i class="n">'+n+'</i>':'')+'</button>'}).join('');
+      return '<button aria-current="'+(g.name===curCat?'true':'false')+'" class="'+(g.name===curCat?'on':'')+'" data-cat="'+esc(g.name)+'"><img src="img/160/'+g.ph+'.webp?v=2" alt="" width="34" height="34"><span>'+esc(g.name)+'</span>'+(n?'<i class="n">'+n+'</i>':'')+'</button>'}).join('');
     $('#grid').innerHTML=shown.length?shown.map(itemCard).join(''):'<div class="empty" style="grid-column:1/-1">Coming soon. Check back later.</div>';
     const on=$('#catsBox .on');if(on){const r=$('#catsBox');r.scrollLeft=Math.max(0,on.offsetLeft-r.clientWidth/2+on.offsetWidth/2)}
   }
