@@ -469,6 +469,88 @@ body.hasco .waf{display:none}
 .thx .btn{margin-top:22px;min-width:200px;min-height:52px;font-size:17px}
 @media (prefers-reduced-motion:no-preference){.thx .ring{animation:thxpop .45s cubic-bezier(.2,1.4,.4,1) both}.thx .ring path{animation:thxdraw .5s .3s ease-out both}.thx h2,.thx p,.thx .when2,.thx .btn{animation:thxup .4s .45s ease-out both}
 @keyframes thxpop{from{transform:scale(.3);opacity:0}}@keyframes thxdraw{from{stroke-dashoffset:60}}@keyframes thxup{from{transform:translateY(10px);opacity:0}}}
+/* ===== login dialog, create-account page, area check ===== */
+:root{--err:light-dark(#a3271a,#ff9a8c);--errbg:light-dark(#fde7e4,#3b1e1a);--okbg:light-dark(#e3f3e7,#1d3324);--okink:light-dark(#1d6b32,#9fe0b0)}
+.dlg{position:fixed;inset:0;height:100vh;height:100dvh;display:none;justify-content:center;align-items:flex-start;padding:clamp(20px,13vh,120px) 16px 16px;background:rgba(20,24,20,.5);z-index:26;overflow:auto;overscroll-behavior:contain}
+.dlg.on{display:flex}
+.dcard{position:relative;width:100%;max-width:352px;background:var(--card);border-radius:24px;padding:26px 22px 20px;box-shadow:0 18px 48px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.12)}
+.dcard h2{margin:0 0 4px;font-size:24px;text-align:center;text-wrap:balance}
+.dcard label{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+.dlogo{display:block;margin:0 auto 10px;border-radius:12px}
+.dsub{margin:0 0 4px;text-align:center;color:var(--mute);font-size:14px}
+.dx{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:26px;line-height:1;cursor:pointer}
+.dx:hover{background:var(--bg)}
+.derr,.ferr{margin:6px 0 0;min-height:0;font-size:13.5px;color:var(--err);font-weight:600}
+.derr:empty,.ferr:empty{display:none}
+.dcard .btn.full{margin-top:14px}
+.dst{margin:8px 0 0;min-height:18px;text-align:center;font-size:13px;color:var(--mute)}
+.dlinks{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}.dlinks a{font-size:14px;color:var(--leaf);font-weight:600}.dlinks .linkbtn{font-size:14px}
+.fld{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.fld:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 20%,transparent)}
+.fld .pre{padding:0 4px 0 14px;color:var(--mute);font-weight:600}
+.fld input{border:0;background:transparent;box-shadow:none;min-height:48px;flex:1;min-width:0;padding-left:8px;font-size:17px;letter-spacing:.04em}
+.fld input:focus{outline:0;box-shadow:none}
+.pinbox{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pinbox i{height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;transition:border-color .15s,box-shadow .15s}
+.pinbox i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);transform:scale(0)}
+.pinbox i.f::after{transform:scale(1)}
+.pinbox i.cur{border-color:var(--leaf);box-shadow:0 0 0 3px color-mix(in srgb,var(--leaf) 20%,transparent)}
+.pinbox.bad i{border-color:var(--err)}
+.pinbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;cursor:text}
+.sp2{display:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite}
+.btn.ld .sp2{display:inline-block}.btn.ld{pointer-events:none;opacity:.9}
+.dok{text-align:center;padding:6px 0 4px}
+.dok p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.sp2.show.big{display:block;margin:6px auto 14px;width:40px;height:40px;border-width:4px;border-color:var(--line);border-top-color:var(--leaf)}
+.tick{width:68px;height:68px;margin:0 auto 10px;display:block;fill:none;stroke:var(--leaf);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.tick circle{stroke-width:3;opacity:.35}
+.sx .cosec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px 16px}
+.sx .cosec>label:first-child{margin-top:12px}
+.sx label{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+.sxb{padding-bottom:140px}
+.sxalt{text-align:center;margin:14px 0 0;color:var(--mute);font-size:14px}.sxalt .linkbtn{font-size:14px}
+.sxw{text-align:center;padding:40px 0}.sxw h2{margin:6px 0 4px;font-size:28px}.sxw p{margin:0;color:var(--mute)}
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px}
+.prog i{height:5px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:var(--leaf);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.prog i.on::after{transform:scaleX(1)}
+body.hasco #cta,body.hasco .waf{display:none}
+/* area check */
+.mapbox{height:300px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.1)}
+.mapinfo{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:12px 0;padding:11px 12px;border-radius:14px;background:var(--stone);color:var(--mute)}
+.mapinfo .mi{flex:none;width:22px;height:22px;display:grid;place-items:center}.mapinfo .mi svg{width:22px;height:22px}
+.mapinfo .mt{padding-top:1px;line-height:1.4}
+.mapinfo.ok{background:var(--okbg);color:var(--okink)}.mapinfo.bad{background:var(--errbg);color:var(--err)}
+.mapinfo.ok .mi svg path{stroke-dasharray:24;stroke-dashoffset:0}
+.locfab{position:absolute;left:10px;bottom:10px;z-index:600;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--card);color:var(--ink);font:600 14px "Plus Jakarta Sans",sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
+.locfab svg{color:var(--tom)}
+.sheet .in{border-radius:24px 24px 0 0}
+.sheet .in h2{font-size:22px;margin:0 0 10px}
+.chkgo{margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+.dlg.on .dcard{animation:dpop .26s cubic-bezier(.2,1.1,.3,1)}
+.dlg.out{animation:dfade .17s ease-in forwards}.dlg.out .dcard{animation:dout .17s ease-in forwards}
+.shake{animation:shake .38s}
+.pinbox i.f::after{animation:dotpop .2s cubic-bezier(.2,1.6,.4,1)}
+.tick circle{stroke-dasharray:190;animation:tdraw .5s ease-out both}
+.tick path{stroke-dasharray:60;--d:60;animation:tdraw .45s .3s ease-out both}
+.dok h2,.dok p,.sxw h2,.sxw p{animation:thxup .4s .35s ease-out both}
+.sxb.fwd{animation:sxf .28s cubic-bezier(.2,.8,.2,1)}.sxb.back{animation:sxb .28s cubic-bezier(.2,.8,.2,1)}
+.mapinfo.ok .mi svg path{--d:24;animation:tdraw .4s ease-out both}
+.mapinfo{animation:dpop2 .25s ease-out}
+.pin{transition:transform .18s cubic-bezier(.2,1.4,.4,1)}.mapbox.lift .pin{transform:translate(-50%,-100%) translateY(-9px)}
+.av.pop,.li.pop{animation:dpop .4s cubic-bezier(.2,1.4,.4,1)}
+}
+@media (prefers-reduced-motion:reduce){.sxb.fwd,.sxb.back{animation:dfade .2s}}
+@keyframes dpop{from{transform:translateY(12px) scale(.94);opacity:0}}
+@keyframes dpop2{from{transform:scale(.97);opacity:.4}}
+@keyframes dfade{to{opacity:0}}
+@keyframes dout{to{transform:translateY(8px) scale(.96);opacity:0}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes dotpop{from{transform:scale(.3)}}
+@keyframes tdraw{from{stroke-dashoffset:var(--d,190)}}
+@keyframes sxf{from{transform:translateX(26px);opacity:0}}
+@keyframes sxb{from{transform:translateX(-26px);opacity:0}}
 </style>
 </head>
 <body>
@@ -484,6 +566,7 @@ body.hasco .waf{display:none}
 <div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div><p class="bnote">Pay by UPI after ordering · change or skip until 11 PM</p></div>
 <a class="waf" id="waF" href="https://wa.me/918074475436" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6-1.6A12 12 0 1 0 16 4zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4A9.8 9.8 0 1 1 16 25.8zm5.4-7.3c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="dlg" id="dlg"><div class="dcard" id="dlgCard" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
 <div class="toast" id="toast"></div>
 <div class="bgpill" id="bgpill" role="status" aria-live="polite"><span class="sp"></span><span id="bgMsg"></span></div>
 <div class="busy" id="busy" role="status" aria-live="polite"><div class="box"><div class="spin"></div><div class="msg" id="busyMsg">Please wait…</div><div class="sub" id="busySub">Please keep this open</div></div></div>
@@ -620,7 +703,7 @@ function trimCart(){let gone=0;Object.keys(cart).forEach(id=>{if(!(cart[id]>0))r
 let syncedAt=0,version=0,syncing=null,drawLater=false;
 function redraw(){
   const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-  if($('#sheet').classList.contains('on')||$('#busy').classList.contains('on')||typing||(MAP&&$('#app').contains(MAP.getContainer()))){drawLater=true;return}
+  if($('#sheet').classList.contains('on')||dlgOpen()||signup||$('#busy').classList.contains('on')||typing||(MAP&&$('#app').contains(MAP.getContainer()))){drawLater=true;return}
   drawLater=false;const y=window.scrollY;render();window.scrollTo(0,y);
 }
 function refresh(){
@@ -704,12 +787,8 @@ function addrForm(host,a,o){
   a=a||{};const ex=!!a.id,base=ctr();const shop=S.shop||{lat:17.493004,lng:78.546807};let pos={lat:a.lat||shop.lat-0.0009,lng:a.lng||shop.lng+0.0004},touched=ex,acc=null;
   const labels=['Home','Office','Parents','Other'];let label=a.label||'Home';const custom=labels.indexOf(label)<0;
   const isMe=!a.rname;
-  host.innerHTML=(o.withName?'<label for="f_name">Your name</label><input id="f_name" autocomplete="name" required>'+
-    '<label for="f_phone">WhatsApp number</label><input id="f_phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" value="'+esc(me.phone||'')+'">'+
-    (o.withPin?'<div class="pinrow"><div><label for="f_pin">Choose a 4-digit PIN</label><input id="f_pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div><div><label for="f_pin2">Repeat PIN</label><input id="f_pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></div></div><p class="note">Use it to log in on any phone. Like an ATM PIN: keep it to yourself.</p>':''):'')+
-  '<label>Delivery location</label><div class="mapbox"><div id="map"></div><div class="pin" aria-hidden="true">'+pinSvg.replace('18','34').replace('18','34')+'</div></div>'+
-  '<div id="mapInfo" class="mapinfo"></div><button type="button" class="linkbtn" id="wlBtn" hidden>Tell me when you deliver here</button>'+
-  '<button type="button" class="btn alt full" id="locBtn">'+pinSvg+' Use my current location</button>'+
+  host.innerHTML=  '<label>Delivery location</label><div class="mapbox"><div id="map"></div><div class="pin" aria-hidden="true">'+pinSvg.replace('18','34').replace('18','34')+'</div><button type="button" class="locfab" id="locBtn">'+pinSvg+' Use my location</button></div>'+
+  '<div id="mapInfo" class="mapinfo" role="status"></div><button type="button" class="linkbtn" id="wlBtn" hidden>Tell me when you deliver here</button>'+
   '<p class="note">Move the map so the pin sits on your gate or building. Location is read only when you tap the button.</p>'+
   '<div id="f_more"'+(o.check?' hidden':'')+'><label>Save as</label><div class="chips" id="f_lab">'+labels.map(l=>'<button type="button" data-l="'+l+'" class="'+((custom?'Other':label)===l?'on':'')+'">'+l+'</button>').join('')+'</div>'+
   '<input id="f_lab2" placeholder="Name this place, e.g. Clinic" maxlength="20" style="margin-top:8px'+(custom?'':';display:none')+'" value="'+esc(custom?label:'')+'">'+
@@ -718,12 +797,17 @@ function addrForm(host,a,o){
   '<label>Where should we leave the bag?</label><div class="seg" id="f_leave">'+['At door','With security'].map(v=>'<button type="button" data-v="'+v+'" class="'+((a.leaveAt||'At door')===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
   '<label>Who receives it?</label><div class="seg" id="f_who"><button type="button" data-v="me" class="'+(isMe?'on':'')+'">Myself</button><button type="button" data-v="other" class="'+(isMe?'':'on')+'">Someone else</button></div>'+
   '<div id="f_rec"'+(isMe?' hidden':'')+'><label for="f_rname">Receiver name</label><input id="f_rname" value="'+esc(a.rname||'')+'"><label for="f_rphone">Receiver phone</label><input id="f_rphone" inputmode="numeric" maxlength="10" value="'+esc(a.rphone||'')+'"></div>'+
-  '<button type="button" class="btn full" id="f_go" style="margin-top:16px">'+esc(o.submit||'Save address')+'</button></div>';
-  const info=()=>{const k=km(S.base,pos),z=zoneAt(pos),el=$('#mapInfo');if(!el)return;
+  '<button type="button" class="btn full" id="f_go" style="margin-top:16px"'+(o.hideGo?' hidden':'')+'>'+esc(o.submit||'Save address')+'</button></div>';
+  const IC={idle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".4"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+    bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.6v.1"/></svg>'};
+  let lastK='';
+  const info=()=>{const z=zoneAt(pos),el=$('#mapInfo');if(!el)return;
     const wl=$('#wlBtn');if(wl)wl.hidden=!(touched&&!z);
-    if(!touched){el.className='mapinfo';el.textContent='Set your location: tap "Use my current location" or move the map.';return}
-    if(!z){el.className='mapinfo bad';el.textContent='We don\'t deliver here yet. We cover '+areaText()+'.';return}
-    el.className='mapinfo ok';el.textContent=(o.check?'Good news, we deliver here! ':'')+zoneLine(z)+(acc?' · GPS ±'+Math.round(acc)+' m':'');};
+    const k=!touched?'idle':!z?'bad':'ok',t=k==='idle'?'Set your location: tap "Use my location" or move the map.':k==='bad'?'We do not deliver here yet. We cover '+areaText()+'.':(o.check?'Good news, we deliver here! ':'')+zoneLine(z)+(acc?' · GPS ±'+Math.round(acc)+' m':'');
+    if(k+t===lastK)return;lastK=k+t;
+    el.className='mapinfo '+k;el.innerHTML='<span class="mi">'+IC[k]+'</span><span class="mt">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span>';
+    const g=$('#chkGo');if(g)g.hidden=k!=='ok'};
   if(MAP){try{MAP.remove()}catch(e){}MAP=null}
   if(window.L){
     const m=L.map('map',{zoomControl:true,attributionControl:true}).setView([pos.lat,pos.lng],ex?17:17);MAP=m;
@@ -731,19 +815,19 @@ function addrForm(host,a,o){
     else L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
     S.zones.slice().reverse().forEach(z=>{const st={color:'#1d7a3a',weight:1.5,dashArray:'5 6',fillColor:'#2f9e4f',fillOpacity:.07};
       if(z.poly)L.polygon(z.poly.map(r=>r.map(c=>[c[1],c[0]])),st).addTo(m);else if(z.max)L.circle([base.lat,base.lng],Object.assign({radius:z.max*1000},st)).addTo(m)});
-    m.on('dragstart',()=>{touched=true;acc=null});
+    m.on('dragstart',()=>{touched=true;acc=null;const b=$('.mapbox');if(b)b.classList.add('lift')});
     m.on('click',e=>{touched=true;acc=null;m.panTo(e.latlng)});
-    m.on('moveend',()=>{if(!document.body.contains(m.getContainer()))return;const c=m.getCenter();pos={lat:c.lat,lng:c.lng};info()});
+    m.on('moveend',()=>{if(!document.body.contains(m.getContainer()))return;const mb=$('.mapbox');if(mb)mb.classList.remove('lift');const c=m.getCenter();pos={lat:c.lat,lng:c.lng};info()});
     setTimeout(()=>{if(document.body.contains(m.getContainer()))m.invalidateSize()},250);
   }else{$('.mapbox').innerHTML='<div class="nomap">Map could not load. Use the location button below.</div>'}
   info();
   $('#locBtn').onclick=()=>{if(!navigator.geolocation)return toast('Location is not available on this phone. Move the map instead.');
     const b=$('#locBtn');b.disabled=true;b.textContent='Finding you…';
-    navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;b.innerHTML=pinSvg+' Use my current location';pos={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy;touched=true;
+    navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;b.innerHTML=pinSvg+' Use my location';pos={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy;touched=true;
       if(MAP)MAP.setView([pos.lat,pos.lng],18);info();if(acc>60)toast('Location is approximate (±'+Math.round(acc)+' m). Move the map to your gate.')},
-      e=>{b.disabled=false;b.innerHTML=pinSvg+' Use my current location';toast(e.code===1?'Location permission denied. Move the map to your location instead.':'Could not get your location. Move the map instead.')},
+      e=>{b.disabled=false;b.innerHTML=pinSvg+' Use my location';toast(e.code===1?'Location permission denied. Move the map to your location instead.':'Could not get your location. Move the map instead.')},
       {enableHighAccuracy:true,timeout:15000,maximumAge:0})};
-  $('#wlBtn').onclick=()=>openWaitlist(pos,o.withName?$('#f_name').value.trim():'',o.withName?$('#f_phone').value.trim():'');
+  $('#wlBtn').onclick=()=>openWaitlist(pos,me.name||'',me.phone||'');
   if(o.check)return;
   const seg=(id,cb)=>{const s=$(id);s.onclick=e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb(b)}};
   seg('#f_lab',b=>{$('#f_lab2').style.display=b.dataset.l==='Other'?'':'none'});seg('#f_leave');seg('#f_who',b=>{$('#f_rec').hidden=b.dataset.v==='me'});
@@ -756,8 +840,6 @@ function addrForm(host,a,o){
       rname:other?$('#f_rname').value.trim():'',rphone:other?$('#f_rphone').value.replace(/\D/g,''):''};
     if(!d.flat)return toast('Please enter flat / house number.');
     if(other&&(!d.rname||!/^[6-9]\d{9}$/.test(d.rphone)))return toast('Enter receiver name and a valid 10-digit number.');
-    if(o.withName){d.name=$('#f_name').value.trim();d.phone=$('#f_phone').value.trim();if(!d.name)return toast('Please enter your name');if(!/^[6-9]\d{9}$/.test(d.phone))return toast('Enter a valid 10-digit mobile number')}
-    if(o.withPin){d.pin=$('#f_pin').value;if(!/^\d{4}$/.test(d.pin))return toast('Choose a 4-digit PIN');if(d.pin!==$('#f_pin2').value)return toast('The two PINs don\'t match')}
     o.onSubmit(d)};
 }
 
@@ -781,11 +863,13 @@ function render(){
   const mb=$('#meBtn');
   if(loggedIn()){const n=S.customer.name.trim().split(/\s+/);mb.classList.add('circ');mb.innerHTML='<span class="av">'+esc(n[0][0]||'?').toUpperCase()+'</span>';mb.setAttribute('aria-label','My account')}
   else{mb.classList.remove('circ');mb.innerHTML='<span class="li">Log in</span>';mb.setAttribute('aria-label','Log in')}
+  if(render.pop||render.swap){const e=mb.firstElementChild;if(e)e.classList.add('pop');render.pop=render.swap=false}
   $('#logoA').onclick=e=>{e.preventDefault();query='';curCat=GROUPS[0].name;editId=null;shopping=true;if($('#sheet').classList.contains('on'))closeSheet();render();window.scrollTo({top:0,behavior:'smooth'})};const wa=$('#waF');wa.href='https://wa.me/'+st.whatsapp+'?text='+encodeURIComponent('Hi '+st.brand+', ');
   const dt=$('#dTo'),ca=loggedIn()&&S.addresses.length?curAddr():null;dt.hidden=loggedIn()&&!ca;
   if(!loggedIn()){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="var(--bg)"/></svg></span><span class="at"><small>Do we deliver?</small><b>Check area</b></span>';dt.setAttribute('aria-label','Check if we deliver to your area')}
   if(ca){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><path d="M9 11.2 12 8.6l3 2.6V14H9z" fill="var(--bg)"/></svg></span><span class="at"><small>Deliver to</small><b>'+esc(ca.label)+'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></span>';
     dt.setAttribute('aria-label','Delivering to '+ca.label+', '+ca.flat+'. Change address')}
+  if(signup)return renderSignup();
   if(loggedIn()&&!S.addresses.length)return renderPinFirst();
   if(checkout&&cartLines().length)return renderCheckout();
   checkout=false;document.body.classList.remove('hasco');
@@ -1001,30 +1085,156 @@ function placeOrder(){
     .then(r=>{setS(r);editId=null;shopping=true;cart={};justPlaced=true;checkout=false;try{if(history.state&&history.state.co)history.replaceState(null,'')}catch(e){}render();window.scrollTo(0,0);if(r.payment)setTimeout(()=>openPay(r.payment),350);else thanks({title:wasEdit?'Order updated!':'Order placed!',line:'Paid from your wallet. Nothing more to pay.',when:'Arriving <b>'+esc(fmtDate(S.deliveryDate))+'</b> morning'})}).catch(e=>{cta.disabled=false;err(e);if(/^Prices have changed/.test(e&&e.message)){fresh=false;render();refresh()}});
 }
 /* ---------- checkout for new customers ---------- */
-function afterAuth(r,phone,msg){render.askedPin=false;me={phone,token:r.token};LS.set('veg_me',me);setS(r.init);if(!S.addresses.some(a=>a.id===selAddr))setAddr((S.addresses[0]||{}).id);closeSheet();render();if(msg)toast(msg)}
-function loginForm(host,onDone){
-  host.innerHTML='<label for="l_ph">Mobile number</label><input id="l_ph" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile" value="'+esc(me.phone||LS.get('veg_last')||'')+'">'+
-  '<label for="l_pin">4-digit PIN</label><input id="l_pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••">'+
-  '<button class="btn full" id="l_go" style="margin-top:14px">Log in</button>'+
-  '<p class="note" style="text-align:center">Forgot your PIN? <a href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent('Hi, I forgot my PIN. My number is ')+'" target="_blank" rel="noopener">WhatsApp us</a> and we\'ll send you a temporary one.</p>';
-  const go=()=>{const ph=$('#l_ph').value.trim(),pin=$('#l_pin').value;if(!/^[6-9]\d{9}$/.test(ph))return toast('Enter a valid 10-digit mobile number');if(!/^\d{4}$/.test(pin))return toast('Enter your 4-digit PIN');
-    act(['Connecting to the shop…','Checking your PIN…','Loading your account…'],api('login',ph,pin),{stay:1,slow:'Taking a little longer than usual, still working…'}).then(r=>{LS.set('veg_last',ph);afterAuth(r,ph,'Welcome back, '+r.init.customer.name.split(' ')[0]+'!');onDone&&onDone()}).catch(err)};
-  $('#l_go').onclick=go;$('#l_pin').onkeydown=e=>{if(e.key==='Enter')go()};
+/* ---------- small dialog (log in, log out) and the sign-up page ---------- */
+const dlgEl=$('#dlg'),dlgCard=$('#dlgCard');let dlgBack=null,dlgLock=false,dlgAfter=null,dlgT=0;
+const dlgOpen=()=>dlgEl.classList.contains('on');
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dialog(h,o){o=o||{};clearTimeout(dlgT);dlgLock=false;dlgAfter=null;if(!dlgOpen())dlgBack=document.activeElement;
+  dlgCard.innerHTML=(o.noX?'':'<button class="dx" id="dlgX" type="button" aria-label="Close">×</button>')+h;
+  dlgEl.classList.remove('out');dlgEl.classList.add('on');dlgEl.scrollTop=0;
+  const x=$('#dlgX');if(x)x.onclick=()=>{if(!dlgLock)closeDialog()}}
+function closeDialog(cb){
+  if(!dlgOpen()){if(cb)cb();return}
+  dlgEl.classList.add('out');clearTimeout(dlgT);
+  dlgT=setTimeout(()=>{dlgEl.classList.remove('on','out');dlgCard.innerHTML='';dlgLock=false;
+    if(dlgBack&&document.body.contains(dlgBack)){try{dlgBack.focus({preventScroll:true})}catch(e){}}dlgBack=null;
+    const a=dlgAfter;dlgAfter=null;if(cb)cb();if(a)a();
+    if(drawLater&&S)setTimeout(()=>{if(drawLater&&S)redraw()},0)},reduced()?0:170)}
+dlgEl.addEventListener('mousedown',e=>{if(e.target===dlgEl&&!dlgLock)closeDialog()});
+document.addEventListener('keydown',e=>{if(!dlgOpen())return;
+  if(e.key==='Escape'){if(!dlgLock)closeDialog();return}
+  if(e.key!=='Tab')return;
+  const f=[...dlgCard.querySelectorAll('button,a[href],input')].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;
+  const a=document.activeElement,first=f[0],last=f[f.length-1];
+  if(!dlgCard.contains(a)){e.preventDefault();first.focus()}
+  else if(e.shiftKey&&a===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}});
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+/* the result card: a tick (or a leaf) draws itself, then the dialog leaves and `after` runs */
+function dialogDone(t,sub,after,leaf){dlgLock=true;dlgAfter=after;
+  dlgCard.innerHTML='<div class="dok"><svg class="tick'+(leaf?' leaf':'')+'" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/>'+
+    (leaf?'<path d="M21 44c-3-13 3-24 22-26 2 14-4 25-22 26z"/><path d="M21 44c5-8 11-15 18-20"/>':'<path d="M19 33l9 9 17-19"/>')+
+    '</svg><h2 id="dlgT">'+esc(t)+'</h2><p>'+esc(sub)+'</p></div>';
+  clearTimeout(dlgT);dlgT=setTimeout(()=>{dlgLock=false;closeDialog()},reduced()?900:1150)}
+/* four boxes drawn over one real password field, so phones, keyboards and password managers behave as usual */
+function pinBox(id,label,ac){return '<div class="pinbox" id="'+id+'W"><input id="'+id+'" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="'+ac+'" aria-label="'+esc(label)+'"><i></i><i></i><i></i><i></i></div>'}
+function pinWire(id,onFull,onChange){
+  const w=$('#'+id+'W'),inp=$('#'+id),bx=[...w.querySelectorAll('i')];
+  const paint=()=>{const n=inp.value.length;bx.forEach((b,k)=>{b.classList.toggle('f',k<n);b.classList.toggle('cur',document.activeElement===inp&&k===Math.min(n,3))})};
+  inp.addEventListener('input',()=>{const c=inp.value.replace(/\D/g,'').slice(0,4);if(c!==inp.value)inp.value=c;w.classList.remove('bad');paint();if(onChange)onChange(c);if(c.length===4&&onFull)onFull(c)});
+  inp.addEventListener('focus',paint);inp.addEventListener('blur',paint);paint();
+  return{inp,paint,clear(){inp.value='';paint()},bad(){w.classList.add('bad');shake(w)}}}
+function signIn(r,phone){render.askedPin=false;me={phone,token:r.token};LS.set('veg_me',me);setS(r.init);if(!S.addresses.some(a=>a.id===selAddr))setAddr((S.addresses[0]||{}).id)}
+
+/* ---------- log in ---------- */
+const NOACC=/^No account with this number/;
+function openLogin(){
+  const last=me.phone||LS.get('veg_last')||'';
+  dialog('<img class="dlogo" src="img/icon-96.png" alt="" width="44" height="44"><h2 id="dlgT">Welcome back</h2><p class="dsub">Log in with your mobile number and PIN.</p>'+
+    '<label for="l_ph">Mobile number</label><div class="fld" id="l_phW"><span class="pre" aria-hidden="true">+91</span><input id="l_ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile" value="'+esc(last)+'"></div>'+
+    '<label for="l_pin">4-digit PIN</label>'+pinBox('l_pin','4-digit PIN','current-password')+
+    '<p class="derr" id="l_err" role="alert"></p>'+
+    '<button class="btn full" id="l_go" type="button"><span class="sp2" aria-hidden="true"></span><span id="l_goT">Log in</span></button><p class="dst" id="l_st" aria-live="polite"></p>'+
+    '<div class="dlinks"><a href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent('Hi, I forgot my PIN. My number is ')+'" target="_blank" rel="noopener">Forgot PIN?</a><button class="linkbtn" id="l_new" type="button">New here? Create account</button></div>');
+  const err$=$('#l_err'),setErr=(m,box)=>{err$.textContent=m||'';if(box)shake(box)};
+  const P=pinWire('l_pin',()=>go(),()=>setErr(''));
+  const go=()=>{if(dlgLock)return;const ph=$('#l_ph').value.replace(/\D/g,''),pin=P.inp.value;
+    if(!/^[6-9]\d{9}$/.test(ph)){setErr('Enter a valid 10-digit mobile number',$('#l_phW'));$('#l_ph').focus();return}
+    if(!/^\d{4}$/.test(pin)){setErr('Enter your 4-digit PIN');P.inp.focus();return}
+    setErr('');dlgLock=true;const b=$('#l_go'),st=$('#l_st');b.classList.add('ld');$('#l_goT').textContent='Logging in…';
+    const steps=['Connecting to the shop…','Checking your PIN…','Loading your account…'];let i=0;st.textContent=steps[0];
+    const tk=setInterval(()=>{if(i<steps.length-1)st.textContent=steps[++i]},1500),sl=setTimeout(()=>{st.textContent='Taking a little longer than usual, still working…'},6000);
+    const end=()=>{clearInterval(tk);clearTimeout(sl)};
+    api('login',ph,pin).then(r=>{end();LS.set('veg_last',ph);signIn(r,ph);const n=firstName();
+      dialogDone(n?'Welcome back, '+n:'Welcome back','You are logged in.',()=>{render.pop=true;if(signup)exitSignup();else render()})})
+    .catch(e=>{end();dlgLock=false;b.classList.remove('ld');$('#l_goT').textContent='Log in';st.textContent='';
+      const none=NOACC.test(e.message);setErr(none?'No account with this number yet. Tap Create account below.':e.message);
+      if(none){shake($('#l_phW'));$('#l_ph').focus()}else{P.bad();P.clear();P.inp.focus();if(navigator.vibrate)navigator.vibrate(70)}})};
+  $('#l_go').onclick=go;
+  $('#l_ph').addEventListener('input',e=>{setErr('');const v=e.target.value.replace(/\D/g,'');if(e.target.value!==v)e.target.value=v;if(/^[6-9]\d{9}$/.test(v))P.inp.focus()});
+  $('#l_ph').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();P.inp.focus()}});
+  P.inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('#l_new').onclick=()=>{if(dlgLock)return;closeDialog(startSignup)};
+  setTimeout(()=>{(/^[6-9]\d{9}$/.test(last)?P.inp:$('#l_ph')).focus()},90);
 }
-function openLogin(){openCheckout({login:true})}
-function openCheckout(o){
-  o=o||{};const lg=!!o.login;
-  sheet('<h2>'+(lg?'Welcome':'Your delivery details')+'</h2><div class="tabs"><button data-t="old">'+(lg?'Log in':'I have an account')+'</button><button data-t="new">'+(lg?'Create account':'I\'m new here')+'</button></div><div id="coBody"></div>');
-  const draw=t=>{document.querySelectorAll('#sheetIn .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const host=$('#coBody');
-    if(t==='old')return loginForm(host);
-    host.innerHTML='<p class="note">One-time details so we can deliver. You won\'t type these again.</p><div id="af3"></div><p class="note">We use these details only to deliver your orders and never share them.</p>';
-    addrForm($('#af3'),null,{withName:true,withPin:true,submit:'Create account',onSubmit:d=>{const c={name:d.name,phone:d.phone,pin:d.pin,addr:d};delete d.name;delete d.phone;delete d.pin;
-      /* the order is not placed here: the checkout page comes back with the real delivery fee */
-      act(['Creating your account…','Saving your address…','Almost done…'],api('register',c),{stay:1,sub:'Creating your account, please keep this open'}).then(r=>{LS.set('veg_last',c.phone);
-        afterAuth(r,c.phone,checkout?'Account created. Check your bill, then place your order.':'Account created. Welcome!')}).catch(err)}});
-  };
-  $('#sheetIn').onclick=e=>{const b=e.target.closest('.tabs button');if(b)draw(b.dataset.t)};draw(lg?(o.tab||'old'):'new');
+/* ---------- log out ---------- */
+function doLogout(){
+  const nm=firstName();closeSheet();
+  dialog('<div class="dok"><span class="sp2 show big" aria-hidden="true"></span><h2 id="dlgT">Logging you out…</h2><p>One moment</p></div>',{noX:true});dlgLock=true;
+  api('logout',me.phone,me.token).then(r=>{me={};LS.set('veg_me',{});cart={};editId=null;shopping=true;setS(r);
+    dialogDone(nm?'See you soon, '+nm:'See you soon','You are logged out.',()=>{render.swap=true;render();window.scrollTo(0,0)},true)})
+  .catch(e=>{dlgLock=false;closeDialog();err(e)})}
+
+/* ---------- create account: its own page, two short steps and a welcome ---------- */
+let signup=null;
+function startSignup(){signup={step:1,dir:1,busy:false,err:'',t:0,v:{name:'',phone:LS.get('veg_last')||'',pin:'',pin2:''}};try{history.pushState({su:1},'')}catch(e){}render();window.scrollTo(0,0)}
+function exitSignup(){if(signup)clearTimeout(signup.t);signup=null;if(history.state&&history.state.su){try{history.back()}catch(e){}}if(MAP&&!$('#sheetIn').contains(MAP.getContainer())){try{MAP.remove()}catch(e){}MAP=null}document.body.classList.remove('hasco');render();window.scrollTo(0,0)}
+function leaveSignup(){if(history.state&&history.state.su)history.back();else exitSignup()}
+addEventListener('popstate',()=>{if(signup&&!(history.state&&history.state.su)){clearTimeout(signup.t);signup=null;document.body.classList.remove('hasco');if(S)render()}});
+function renderSignup(){
+  $('#bar').hidden=true;document.body.classList.remove('hasbar');document.body.classList.add('hasco');
+  if($('#sx'))return;
+  $('#app').onclick=null;
+  $('#app').innerHTML='<div class="co sx" id="sx"><div class="cohead"><button class="back" id="sxBack" type="button" aria-label="Back">'+backSvg+'</button><div><h2 id="sxT"></h2><p class="note" id="sxS"></p></div></div>'+
+    '<div class="prog" id="sxP" role="img"><i></i><i></i></div><div class="sxb" id="sxBody"></div></div>'+
+    '<div class="coact"><div class="in2"><button class="btn" id="sxGo" type="button"><span class="sp2" aria-hidden="true"></span><span id="sxGoT"></span></button><small id="sxHint"></small></div></div>';
+  $('#sxBack').onclick=()=>{if(signup.busy)return;if(signup.step===2){signup.step=1;signup.dir=-1;drawSignup();window.scrollTo(0,0)}else leaveSignup()};
+  $('#sxGo').onclick=()=>{const sg=signup;if(sg.busy)return;
+    if(sg.step===1)return nextSignup();
+    if(sg.step===2){const g=$('#f_go');if(g)g.click();return}
+    clearTimeout(sg.t);exitSignup()};
+  drawSignup();
 }
+const fe=(id,m)=>{const el=$('#'+id);if(el)el.textContent=m||''};
+function nextSignup(){
+  const sg=signup,v=sg.v,name=v.name.trim(),ph=v.phone.replace(/\D/g,'');
+  if(name.length<2){fe('e_name','Please enter your name');$('#s_name').focus();return}
+  if(!/^[6-9]\d{9}$/.test(ph)){fe('e_ph','Enter a valid 10-digit mobile number');shake($('#s_phW'));$('#s_ph').focus();return}
+  if(!/^\d{4}$/.test(v.pin)){fe('e_pin','Choose a 4-digit PIN');$('#s_pin').focus();return}
+  if(v.pin!==v.pin2){fe('e_pin','The two PINs don\'t match. Type the second one again.');const w=$('#s_pin2W');w.classList.add('bad');shake(w);$('#s_pin2').value='';v.pin2='';$('#s_pin2').dispatchEvent(new Event('focus'));$('#s_pin2').focus();return}
+  v.name=name;v.phone=ph;sg.step=2;sg.dir=1;sg.err='';drawSignup();window.scrollTo(0,0)}
+function drawSignup(){
+  const sg=signup,B=$('#sxBody'),st=sg.step,v=sg.v,P=$('#sxP'),go=$('#sxGo'),hint=$('#sxHint');
+  P.children[1].classList.toggle('on',st>=2);P.children[0].classList.add('on');P.hidden=st===3;P.setAttribute('aria-label','Step '+Math.min(st,2)+' of 2');
+  $('#sxBack').hidden=st===3;go.classList.remove('ld');
+  B.classList.remove('fwd','back');void B.offsetWidth;B.classList.add(sg.dir>0?'fwd':'back');
+  if(st!==2&&MAP){try{MAP.remove()}catch(e){}MAP=null}
+  if(st===1){
+    $('#sxT').textContent='Create your account';$('#sxS').textContent='About a minute. You won\'t type this again.';
+    $('#sxGoT').textContent='Continue';hint.textContent='Next: where to deliver';
+    B.innerHTML='<div class="cosec"><label for="s_name">Your name</label><input id="s_name" autocomplete="name" maxlength="40" value="'+esc(v.name)+'"><p class="ferr" id="e_name" role="alert"></p>'+
+      '<label for="s_ph">Mobile number (WhatsApp)</label><div class="fld" id="s_phW"><span class="pre" aria-hidden="true">+91</span><input id="s_ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile" value="'+esc(v.phone)+'"></div><p class="ferr" id="e_ph" role="alert"></p>'+
+      '<label for="s_pin">Choose a 4-digit PIN</label>'+pinBox('s_pin','Choose a 4-digit PIN','new-password')+
+      '<label for="s_pin2">Repeat the PIN</label>'+pinBox('s_pin2','Repeat the PIN','new-password')+'<p class="ferr" id="e_pin" role="alert"></p>'+
+      '<p class="note">Use it to log in on any phone. Like an ATM PIN: keep it to yourself.</p></div>'+
+      '<p class="sxalt">Already have an account? <button class="linkbtn" id="sxLogin" type="button">Log in</button></p>';
+    const P1=pinWire('s_pin',()=>P2.inp.focus(),c=>{v.pin=c;fe('e_pin','')}),P2=pinWire('s_pin2',null,c=>{v.pin2=c;fe('e_pin','')});
+    P1.inp.value=v.pin;P2.inp.value=v.pin2;P1.paint();P2.paint();
+    $('#s_name').addEventListener('input',e=>{v.name=e.target.value;fe('e_name','')});
+    $('#s_ph').addEventListener('input',e=>{v.phone=e.target.value.replace(/\D/g,'');fe('e_ph','');if(/^[6-9]\d{9}$/.test(v.phone))P1.inp.focus()});
+    $('#s_name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#s_ph').focus()}});
+    $('#sxLogin').onclick=openLogin;
+    if(sg.err){fe('e_ph',sg.err);sg.err=''}
+  }else if(st===2){
+    $('#sxT').textContent='Where should we deliver?';$('#sxS').textContent='Put the pin on your gate. We check your area.';
+    $('#sxGoT').textContent='Create account';hint.textContent='We use these details only to deliver your orders and never share them.';
+    B.innerHTML='<div class="cosec" id="sxAddr"></div>';
+    addrForm($('#sxAddr'),null,{submit:'Create account',hideGo:true,onSubmit:doRegister});
+  }else{
+    $('#sxT').textContent='';$('#sxS').textContent='';
+    $('#sxGoT').textContent=checkout?'Back to your bag':'Start shopping';hint.textContent='';
+    B.innerHTML='<div class="sxw"><svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg><h2>Welcome, '+esc(v.name.split(/\s+/)[0])+'</h2><p>Your account is ready and your address is saved.</p></div>';
+  }
+}
+function doRegister(d){
+  const sg=signup,v=sg.v,go=$('#sxGo');if(!sg||sg.busy)return;
+  sg.busy=true;go.classList.add('ld');$('#sxGoT').textContent='Creating your account…';
+  const c={name:v.name,phone:v.phone,pin:v.pin,addr:d};
+  api('register',c).then(r=>{sg.busy=false;LS.set('veg_last',c.phone);signIn(r,c.phone);if(signup!==sg)return;sg.step=3;sg.dir=1;drawSignup();window.scrollTo(0,0);
+      sg.t=setTimeout(()=>{if(signup===sg)exitSignup()},2600)})
+  .catch(e=>{sg.busy=false;go.classList.remove('ld');$('#sxGoT').textContent='Create account';
+    if(/already|log in/i.test(e.message||'')){sg.err=e.message;sg.step=1;sg.dir=-1;drawSignup()}else err(e)})}
+function openCheckout(){startSignup()}
 /* change = the customer logged in with a temporary PIN from the shop and now picks their own */
 function openSetPin(change){
   sheet('<h2>'+(change?'Choose your new PIN':'Set a 4-digit PIN')+'</h2><p class="note">'+(change?'You logged in with a temporary PIN. Choose your own now. ':'So you can log in on any phone. ')+'Like an ATM PIN: keep it to yourself.</p><div class="pinrow"><div><label for="s_pin">PIN</label><input id="s_pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div><div><label for="s_pin2">Repeat PIN</label><input id="s_pin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div></div><button class="btn full" id="s_go" style="margin-top:14px">Save PIN</button>');
@@ -1037,7 +1247,7 @@ function openWaitlist(pos,name,phone){
   $('#w_go').onclick=()=>{const ph=$('#w_ph').value.trim();if(!/^[6-9]\d{9}$/.test(ph))return toast('Enter a valid 10-digit mobile number');
     act(['Saving…'],api('joinWaitlist',$('#w_nm').value.trim(),ph,pos.lat,pos.lng)).then(()=>{closeSheet();toast('Thanks! We\'ll message you when we reach your area.')}).catch(err)};
 }
-function openCheckArea(){sheet('<h2>Do we deliver to you?</h2><div id="caf"></div>');addrForm($('#caf'),null,{check:true})}
+function openCheckArea(){sheet('<h2>Do we deliver to you?</h2><p class="note" style="margin-top:-4px">We deliver to '+esc(areaText())+'. Pin your place to check.</p><div id="caf"></div><button type="button" class="btn full chkgo" id="chkGo" hidden>Great, start shopping</button>');addrForm($('#caf'),null,{check:true});$('#chkGo').onclick=()=>{closeSheet();const r=$('.rail')||$('#app');if(r&&r.scrollIntoView)r.scrollIntoView({behavior:'smooth',block:'start'})}}
 /* ---------- paying ---------- */
 function upiApps(p){
   const st=S.settings,q='pa='+encodeURIComponent(st.upiId)+'&pn='+encodeURIComponent(st.upiName)+'&am='+p.payable.toFixed(2)+'&cu=INR&tn='+encodeURIComponent(p.id);
@@ -1176,7 +1386,7 @@ function openProfile(){
   '<button data-m="out" class="out"><b>Log out</b><span>Use your number and PIN to log in again</span></button></div>');
   $('#sheetIn').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
     if(m==='orders')return openHistory('o');if(m==='wallet')return openHistory('w');if(m==='add')return openTopup(500);if(m==='addr')return openAddrPicker();
-    if(m==='out')act(['Connecting to the shop…','Logging you out…'],api('logout',me.phone,me.token),{stay:1,slow:'Taking a little longer than usual, still working…'}).then(r=>{me={};LS.set('veg_me',{});cart={};editId=null;shopping=true;setS(r);closeSheet();render();toast('Logged out.')}).catch(err)};
+    if(m==='out')doLogout()};
 }
 $('#meBtn').onclick=openProfile;
 
