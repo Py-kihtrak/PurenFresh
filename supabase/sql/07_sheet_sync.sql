@@ -110,6 +110,7 @@ begin
 end $$;
 
 -- everything that changed since p_since, shaped like your Sheet tabs. PINs are never sent.
+-- (needs 08_feedback.sql run first)
 create or replace function public.sync_pull(p_since timestamptz default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_since timestamptz := coalesce(p_since, '2000-01-01'::timestamptz); v_now timestamptz := now(); v_out jsonb;
@@ -148,7 +149,12 @@ begin
     'waitlist', (select coalesce(jsonb_agg(jsonb_build_object(
         'Time', app.sheet_time(w.created_at), 'Name', w.name, 'Phone', w.phone, 'Lat', w.lat, 'Lng', w.lng,
         'DistanceKm', w.distance_km, 'Note', w.note) order by w.id), '[]'::jsonb)
-      from app.waitlist w where w.created_at >= v_since)
+      from app.waitlist w where w.created_at >= v_since),
+    'feedback', (select coalesce(jsonb_agg(jsonb_build_object(
+        'FbID', f.id::text, 'Time', app.sheet_time(f.created_at), 'Phone', f.phone, 'Name', f.name,
+        'OrderID', f.order_id, 'Rating', f.rating, 'Tags', f.tags, 'Comment', f.comment,
+        'CallMe', case when f.call_me then 'Y' else '' end) order by f.id), '[]'::jsonb)
+      from app.feedback f where f.updated_at >= v_since)
   ) into v_out;
   return v_out;
 end $$;
