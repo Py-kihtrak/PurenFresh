@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fresh veg order</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<meta name="theme-color" content="#12372A"><link rel="icon" href="img/icon-96.png"><link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="theme-color" content="#12372A"><link rel="icon" href="img/icon-96.png"><link rel="icon" type="image/svg+xml" href="img/icon.svg"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://ievnimakvagdtfbgavfz.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&display=swap" rel="stylesheet">
@@ -268,13 +268,13 @@ h1,h2,h3{font-family:Fraunces,"Noto Sans Telugu",serif;font-weight:600;letter-sp
 .card{background:var(--card);border-color:var(--line);border-radius:18px}
 /* splash */
 .splash{background:#FEF9F3;padding:0;overflow:hidden;transition:opacity .45s}
-.splash img{width:min(100vw,648px);height:min(100dvh,1152px);object-fit:contain;image-rendering:auto}
+.splash img{width:min(78vw,70dvh,420px);height:auto}
 /* header */
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);color:var(--ink);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
 .hrow{display:flex;align-items:center;gap:8px;min-height:48px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--leaf);flex:none}
 .logo img{width:40px;height:40px;border-radius:50%;background:#FEF9F3}
-.logo span{font:600 16px/1.05 Fraunces,serif}
+.logo .bname{width:auto;height:40px;border-radius:0;background:none}
 .top .dto{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 0 4px;padding:4px 8px 4px 4px;border:0;border-radius:16px;background:transparent;color:var(--ink);text-align:left;width:auto;max-width:52vw;cursor:pointer}
 .top .dto[hidden]{display:none}
 .top .dto:hover{background:var(--stone)}
@@ -369,7 +369,7 @@ body.hasbar .waf{bottom:calc(140px + env(safe-area-inset-bottom))}
 
 /* header: one-line brand, delivery on its own row, round avatar */
 .hrow{flex-wrap:wrap;row-gap:0}
-.logo span{white-space:nowrap;font-size:19px;line-height:1.1}
+
 .top .dto{order:3;flex:0 0 100%;max-width:none;width:100%;margin:2px 0 0;min-height:36px;padding:2px 6px 2px 0;border-radius:10px}
 .top .dto .dpin{width:28px;height:28px;border-radius:50%}
 .top .dto .dpin svg{width:16px;height:16px}
@@ -576,7 +576,7 @@ body.hasco #cta,body.hasco .waf{display:none}
 .hxi .notice{display:inline-flex;margin:0 0 10px}
 /* dark header */
 .top{background:#12372A;color:#F2E8CF;border-bottom:0;backdrop-filter:none}
-.top .logo,.top #brand{color:#F2E8CF}
+.top .logo{color:#F2E8CF}
 .top .dto,.top .dto :not(.dpin):not(.dpin *){color:#F2E8CF!important}.top .dto:hover{background:rgba(242,232,207,.12)}
 .top .dto .dpin{background:rgba(242,232,207,.16);color:#A7C957}
 .top .me{background:#F2E8CF;color:#12372A;border-color:#F2E8CF}.top .me,.top .me *{color:#12372A}
@@ -601,10 +601,10 @@ body.hasco #cta,body.hasco .waf{display:none}
 </style>
 </head>
 <body>
-<div class="splash" id="splash" role="status" aria-label="Loading Pure N Fresh"><img src="img/splash.gif" alt="" width="648" height="1152"></div></div>
+<div class="splash" id="splash" role="status" aria-label="Loading Pure N Fresh"><img src="img/splash.svg" alt="" width="512" height="512"></div></div>
 <div id="demo" class="demo" hidden>Demo mode: nothing is saved to the shop. Payments confirm themselves a few seconds after “I've paid”. Map tiles may not show here.</div>
 <header class="top"><div class="wrap"><div class="hrow">
-  <a class="logo" href="#" id="logoA" aria-label="Pure N Fresh home"><img src="img/icon-96.png" alt="" width="40" height="40"><span id="brand">Pure N Fresh</span></a>
+  <a class="logo" href="#" id="logoA" aria-label="Pure N Fresh home"><img src="img/icon.svg" alt="" width="40" height="40"><img class="bname" id="brand" src="img/brand-light.svg" alt="Pure N Fresh" width="113" height="40"></a>
   <button class="ib me" id="meBtn" aria-label="Log in"><span class="li">Log in</span></button>
   <button class="dto" id="dTo" hidden></button>
   </div><div class="when" id="when" hidden></div><p id="tag" hidden></p>
@@ -911,7 +911,7 @@ function tickCut(){if(!S)return;const st=S.settings,open=new Date().getHours()<s
   cutWasOpen=open;$('#when').innerHTML=cutText();const h=$('#hxLine');if(h)h.innerHTML=heroLine()}
 setInterval(tickCut,30000);
 function render(){
-  const st=S.settings;$('#brand').textContent=st.brand;document.title=st.brand;
+  const st=S.settings;$('#brand').alt=st.brand;document.title=st.brand;
   $('#when').innerHTML=cutText();
   const mb=$('#meBtn');
   if(loggedIn()){const n=S.customer.name.trim().split(/\s+/);mb.classList.add('circ');mb.innerHTML='<span class="av">'+esc(n[0][0]||'?').toUpperCase()+'</span>';mb.setAttribute('aria-label','My account')}
@@ -961,7 +961,7 @@ function openHow(){
 function scrollShop(){const m=$('.menu');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}
 function footer(){
   const st=S.settings,cut=st.cutoffHour>12?st.cutoffHour-12+' PM':st.cutoffHour+' AM';
-  return '<footer class="foot"><div class="fb"><img src="img/icon-192.png" alt="" width="56" height="56"><b>'+esc(st.brand)+'</b><span>'+esc(st.tagline||'')+'</span></div>'+
+  return '<footer class="foot"><div class="fb"><img src="img/icon.svg" alt="" width="56" height="56"><b>'+esc(st.brand)+'</b><span>'+esc(st.tagline||'')+'</span></div>'+
   '<div class="fcols"><div><h3>Delivery</h3><p>Order by '+cut+', every day<br>Delivered the next morning<br>'+esc(areaText())+'</p></div>'+
   '<div><h3>Contact</h3><p><a href="https://wa.me/'+esc(st.whatsapp)+'" target="_blank" rel="noopener">WhatsApp +'+esc(st.whatsapp)+'</a><br>Call +'+esc(st.whatsapp)+'</p></div>'+
   '<div><h3>Good to know</h3><p><button class="linkbtn" data-pol="refund">Refunds & shortages</button><br><button class="linkbtn" data-pol="privacy">Privacy</button><br><button class="linkbtn" data-pol="how">How it works</button></p></div></div>'+
