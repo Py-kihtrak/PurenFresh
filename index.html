@@ -608,7 +608,7 @@ body.hasco #cta,body.hasco .waf{display:none}
   </div><div class="when" id="when" hidden></div><p id="tag" hidden></p>
 </div></header>
 <main><div class="wrap" id="app"><div class="card" aria-busy="true" aria-label="Loading today's vegetables"><h2>Today's vegetables</h2><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><p class="note">Fetching today's prices…</p></div></div></main>
-<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div><p class="bnote">Pay by UPI after ordering · change or skip until 11 PM</p></div>
+<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div><p class="bnote">Pay by UPI after ordering · change or skip until <span id="bcut">cutoff</span></p></div>
 <a class="waf" id="waF" href="https://wa.me/918074475436" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6-1.6A12 12 0 1 0 16 4zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4A9.8 9.8 0 1 1 16 25.8zm5.4-7.3c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="dlg" id="dlg"><div class="dcard" id="dlgCard" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
@@ -910,12 +910,12 @@ function tickCut(){if(!S)return;const st=S.settings,open=new Date().getHours()<s
 setInterval(tickCut,30000);
 function render(){
   const st=S.settings;$('#brand').alt=st.brand;document.title=st.brand;
-  $('#when').innerHTML=cutText();
+  $('#when').innerHTML=cutText();$('#bcut').textContent=cutLabel();
   const mb=$('#meBtn');
   if(loggedIn()){const n=S.customer.name.trim().split(/\s+/);mb.classList.add('circ');mb.innerHTML='<span class="av">'+esc(n[0][0]||'?').toUpperCase()+'</span>';mb.setAttribute('aria-label','My account')}
   else{mb.classList.remove('circ');mb.innerHTML='<span class="li">Log in</span>';mb.setAttribute('aria-label','Log in')}
   if(render.pop||render.swap){const e=mb.firstElementChild;if(e)e.classList.add('pop');render.pop=render.swap=false}
-  $('#logoA').onclick=e=>{e.preventDefault();query='';curCat=GROUPS[0].name;editId=null;shopping=true;if($('#sheet').classList.contains('on'))closeSheet();render();window.scrollTo({top:0,behavior:'smooth'})};const wa=$('#waF');wa.href='https://wa.me/'+st.whatsapp+'?text='+encodeURIComponent('Hi '+st.brand+', ');
+  $('#logoA').onclick=e=>{e.preventDefault();goHome()};const wa=$('#waF');wa.href='https://wa.me/'+st.whatsapp+'?text='+encodeURIComponent('Hi '+st.brand+', ');
   const dt=$('#dTo'),ca=loggedIn()&&S.addresses.length?curAddr():null;dt.hidden=loggedIn()&&!ca;
   if(!loggedIn()){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="var(--bg)"/></svg></span><span class="at"><small>Do we deliver?</small><b>Check area</b></span>';dt.setAttribute('aria-label','Check if we deliver to your area')}
   if(ca){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><path d="M9 11.2 12 8.6l3 2.6V14H9z" fill="var(--bg)"/></svg></span><span class="at"><small>Deliver to</small><b><span>'+esc(ca.label)+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></span>';
@@ -1055,6 +1055,11 @@ function feeHint(){const z=S.zones||[];if(!z.length)return '';return 'Delivery f
 function goCheckout(){if(!cartLines().length)return;shopY=window.scrollY;checkout=true;try{history.pushState({co:1},'')}catch(e){}
   const old=Date.now()-syncedAt>15e3;if(old)fresh=false;render();window.scrollTo(0,0);if(old)refresh()}
 function leaveCheckout(){if(history.state&&history.state.co)return history.back();checkout=false;render();window.scrollTo(0,shopY)}
+// header logo: back to the shop from any page. The bag is kept, except when it holds an order being edited
+function goHome(){if(signup&&signup.busy)return;
+  if(editId){editId=null;cart={}}query='';curCat=GROUPS[0].name;shopping=true;checkout=false;
+  try{if(history.state&&(history.state.co||history.state.su))history.replaceState(null,'')}catch(e){}
+  if($('#sheet').classList.contains('on'))closeSheet();if(signup)exitSignup();else render();window.scrollTo({top:0,behavior:'smooth'})}
 addEventListener('popstate',()=>{if(checkout&&!(history.state&&history.state.co)){checkout=false;if(S)render();window.scrollTo(0,shopY)}});
 const backSvg='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderCheckout(){
