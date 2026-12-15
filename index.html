@@ -66,7 +66,7 @@ input,select{width:100%;min-height:48px;font-size:16px;padding:10px 12px;border-
 .big{font-size:40px;font-weight:700;color:var(--leaf2);line-height:1}
 .sheet{position:fixed;inset:0;height:100vh;height:100dvh;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
-.sheet .in{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 18px calc(76px + env(safe-area-inset-bottom));max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.sheet .in{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom));max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .chips button.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
@@ -297,6 +297,10 @@ h1,h2,h3{font-family:Fraunces,"Noto Sans Telugu",serif;font-weight:600;letter-sp
 .hxl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);font:600 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 @media(min-width:700px){.hx{min-height:290px;align-items:center;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 92%,transparent) 38%,color-mix(in srgb,var(--bg) 10%,transparent) 70%),url(img/hero.webp) right 40%/cover no-repeat}.hxi{padding:30px 36px;max-width:58%}.hx p{font-size:16px}}
+/* bulk and regular orders, under the banner */
+.bulk{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 14px;min-height:60px;border-radius:16px;background:var(--amberbg);color:var(--ink);text-decoration:none}
+.bulk i{width:40px;height:40px;flex:none;border-radius:50%;background:var(--leafbg);display:grid;place-items:center}.bulk svg{width:24px;height:24px}
+.bulk b{display:block;font-size:15px;line-height:1.3}.bulk small{display:block;font-size:13px;line-height:1.35;color:var(--amberink)}
 /* search + category pills */
 .menu .search{background:var(--card);border-color:var(--line);border-radius:14px}
 /* --hh = height of the header that stays on screen (set by script), so the category pills sit right under it */
@@ -339,7 +343,7 @@ h1,h2,h3{font-family:Fraunces,"Noto Sans Telugu",serif;font-weight:600;letter-sp
 .meter.ok i{background:var(--leaf)}
 .bar small{font-size:12.5px;color:var(--mute)}
 .bar .btn{min-height:52px;padding:0 20px;font-size:16px;white-space:nowrap}
-body.hasbar .waf{bottom:calc(100px + env(safe-area-inset-bottom))}
+body.hasbar .waf{bottom:calc(122px + env(safe-area-inset-bottom))}
 /* footer */
 .foot{background:#113F28;color:#F2E8CF;border-radius:22px 22px 0 0}
 .foot .fb{text-align:center}.foot .fb img{width:210px;height:auto;display:block;margin:0 auto 8px}.foot .fb span{display:block;max-width:24em;margin:0 auto;text-wrap:balance}
@@ -361,11 +365,6 @@ body.hasbar .waf{bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.hxi{padding-top:30px}.hx{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 30%,color-mix(in srgb,var(--bg) 70%,transparent) 42%,transparent 58%),url(img/hero.webp) right 12%/78% auto no-repeat}}
 :root[data-theme=dark] .hx{background-blend-mode:normal,multiply;background-color:#9a9a92}
 
-/* room under the checkout row for the Netlify badge */
-.bar{padding-bottom:0}
-.bnote{max-width:1180px;margin:8px auto 0;padding:7px 160px max(8px,env(safe-area-inset-bottom)) 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-height:38px;line-height:1.5}
-body{padding-bottom:150px}
-body.hasbar .waf{bottom:calc(140px + env(safe-area-inset-bottom))}
 
 /* header: one-line brand, delivery on its own row, round avatar */
 
@@ -608,7 +607,7 @@ body.hasco #cta,body.hasco .waf{display:none}
   </div><div class="when" id="when" hidden></div><p id="tag" hidden></p>
 </div></header>
 <main><div class="wrap" id="app"><div class="card" aria-busy="true" aria-label="Loading today's vegetables"><h2>Today's vegetables</h2><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><p class="note">Fetching today's prices…</p></div></div></main>
-<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div><p class="bnote">Pay by UPI after ordering · change or skip until <span id="bcut">cutoff</span></p></div>
+<div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div></div>
 <a class="waf" id="waF" href="https://wa.me/918074475436" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6-1.6A12 12 0 1 0 16 4zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4A9.8 9.8 0 1 1 16 25.8zm5.4-7.3c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="dlg" id="dlg"><div class="dcard" id="dlgCard" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
@@ -910,7 +909,7 @@ function tickCut(){if(!S)return;const st=S.settings,open=new Date().getHours()<s
 setInterval(tickCut,30000);
 function render(){
   const st=S.settings;$('#brand').alt=st.brand;document.title=st.brand;
-  $('#when').innerHTML=cutText();$('#bcut').textContent=cutLabel();
+  $('#when').innerHTML=cutText();
   const mb=$('#meBtn');
   if(loggedIn()){const n=S.customer.name.trim().split(/\s+/);mb.classList.add('circ');mb.innerHTML='<span class="av">'+esc(n[0][0]||'?').toUpperCase()+'</span>';mb.setAttribute('aria-label','My account')}
   else{mb.classList.remove('circ');mb.innerHTML='<span class="li">Log in</span>';mb.setAttribute('aria-label','Log in')}
@@ -943,8 +942,10 @@ function dayWord(){const tm=new Date();tm.setDate(tm.getDate()+1);const ds=tm.ge
 function ordStrip(eo){
   if(!loggedIn()||eo||!S.current.length)return '';const n=S.current.length,t=S.current.reduce((a,o)=>a+(o.total||0),0);
   return '<button class="ordstrip" id="viewOrd"><div><b>Arriving '+esc(dayWord())+'</b><span>'+(n>1?n+' orders':'1 order')+' · '+rs(t)+'</span></div><i>View</i></button>'}
+const BULK_MSG='Hi Pure N Fresh, I want a bulk or regular order.\nFor (restaurant, hostel, event): \nArea: \nItems and quantity: \nDate needed, or how often: ';
 function introCard(){
-  return '<section class="hx"><div class="hxi">'+noticeHtml()+'<h2 id="hxLine">'+heroLine()+'</h2><p>We pick the freshest at dawn and bring it to your door. <button class="linkbtn hw" id="how">How it works</button></p></div></section>';
+  return '<section class="hx"><div class="hxi">'+noticeHtml()+'<h2 id="hxLine">'+heroLine()+'</h2><p>We pick the freshest at dawn and bring it to your door. <button class="linkbtn hw" id="how">How it works</button></p></div></section>'+
+  '<a class="bulk" href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent(BULK_MSG)+'" target="_blank" rel="noopener"><i>'+$('#waF').innerHTML+'</i><span><b>Restaurant, hostel or event?</b><small>Bulk or regular supply on WhatsApp</small></span></a>';
 }
 function openHow(){
   const st=S.settings;
