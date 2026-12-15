@@ -11,3 +11,7 @@
 /HANDOFF.md      /404.html  404!
 /_headers        /404.html  404!
 /_redirects      /404.html  404!
+/build.sh        /404.html  404!
+/wrangler.jsonc  /404.html  404!
+/.gitignore      /404.html  404!
+/.gitattributes  /404.html  404!
