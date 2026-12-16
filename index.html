@@ -110,10 +110,6 @@ details.alt{margin-top:12px;border:1px solid var(--line);border-radius:12px;padd
 .splash.out{opacity:0;pointer-events:none}
 .splash h1{font-family:"Baloo Tammudu 2","Noto Sans Telugu",sans-serif;font-size:44px;line-height:1;margin:14px 0 8px}
 .splash p{margin:0;font-size:16px;opacity:.92;max-width:22em;text-wrap:balance}
-.splash .dots{display:flex;gap:6px;justify-content:center;margin-top:22px}.splash .dots i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.4;animation:dot 1s infinite}
-.splash .dots i:nth-child(2){animation-delay:.15s}.splash .dots i:nth-child(3){animation-delay:.3s}
-@keyframes dot{50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.splash .dots i{animation:none;opacity:.8}}
 .dto{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;padding:8px 12px;min-height:48px;text-align:left;cursor:pointer;font:14px/1.3 "Noto Sans",sans-serif}
 .dto .t{flex:1;min-width:0}.dto .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}.dto b{font-size:15px}
 .dto .chev{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--leaf);display:flex;align-items:center;justify-content:center}
@@ -137,7 +133,7 @@ details.alt{margin-top:12px;border:1px solid var(--line);border-radius:12px;padd
 .rail{position:sticky;top:8px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
 .rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:600 11.5px/1.2 "Noto Sans",sans-serif;text-align:center;cursor:pointer;min-height:44px;word-break:break-word;hyphens:auto}
 .rail button svg,.rail button img{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:cover}
-.rail button.on{background:#e3f3e7;color:#14532d;box-shadow:inset 3px 0 0 var(--leaf)}
+.rail button.on{background:#e3f3e7;color:#14532d}
 .rail .n{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--tom);color:#fff;font:600 11px/18px "Noto Sans",sans-serif;font-style:normal}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.shop{grid-template-columns:110px minmax(0,1fr)}.rail button{font-size:12.5px}.grid{gap:10px}}
@@ -225,7 +221,7 @@ body.hasbar .waf{bottom:calc(150px + env(safe-area-inset-bottom))}
 .hero .linkbtn{color:#fff}
 .shop{gap:10px}
 .rail{background:var(--railbg);border-radius:16px;padding:8px 6px}
-.rail button{background:transparent}.rail button.on{background:var(--card);color:var(--hdrink);box-shadow:inset 3px 0 0 var(--leaf)}
+.rail button{background:transparent}.rail button.on{background:var(--card);color:var(--hdrink)}
 .menu .search{background:var(--card)}
 .packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
 .pk{flex-direction:column;justify-content:center;gap:1px;min-height:58px;padding:5px 2px;border:1.5px solid transparent;background:var(--chip);color:var(--chipink);text-align:center;font-size:12px;line-height:1.2}
@@ -243,7 +239,7 @@ body.hasbar .waf{bottom:calc(150px + env(safe-area-inset-bottom))}
 
 /* categories as a pill row on top */
 .shop,.shop.q{display:block}
-.rail{position:sticky;top:0;z-index:6;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;max-height:none;background:var(--bg);border-radius:0;padding:8px 2px 10px;margin:0 0 4px}
+.rail{position:sticky;top:0;z-index:6;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;max-height:none;background:var(--bg);border-radius:0;padding:8px 6px 10px;margin:0 0 4px}
 .rail button,.rail button.on{flex:none;flex-direction:row;gap:8px;min-height:44px;margin:0;padding:4px 14px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 13.5px/1.2 "Noto Sans",sans-serif;box-shadow:none;white-space:nowrap}
 .rail button svg,.rail button img{width:34px;height:34px}
 .rail button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
@@ -316,11 +312,10 @@ h1,h2,h3{font-family:Fraunces,"Noto Sans Telugu",serif;font-weight:600;letter-sp
 .gimg{border-radius:14px;margin:0 0 8px}
 .ftag{position:absolute;left:7px;top:7px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--amberbg);color:var(--amberink)}
 .gi.off .ftag{display:none}
-.gn{font:600 17px/1.2 Fraunces,serif;padding:0 4px}
-.gt{padding:1px 4px 0;font-size:13px}
-.gnote{padding:0 4px}
+.gn{font:600 17px/1.2 Fraunces,serif;padding:0}
+.gt{padding:1px 0 0;font-size:13px}
 .gb{margin-top:auto}
-.gp{display:block;padding:8px 4px;font-size:13.5px;line-height:1.35}.gp>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp{display:block;padding:8px 0;font-size:13.5px;line-height:1.35}.gp>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gp b{font-size:17px}.gp s{color:var(--mute);font-size:13px}.gp em{font-style:normal;font-size:12px;font-weight:600;color:var(--amberink)}.gp span{color:var(--mute)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg button{min-height:44px;padding:0 2px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 13px "Plus Jakarta Sans",sans-serif;white-space:nowrap;cursor:pointer}
@@ -369,6 +364,8 @@ body.hasbar .waf{bottom:calc(122px + env(safe-area-inset-bottom))}
 
 .top .dto .dpin{width:28px;height:28px;border-radius:50%}
 .top .dto .dpin svg{width:16px;height:16px}
+/* phone: the map pin lines up with the banner text */
+@media(max-width:699px){.top .dto{padding:2px 0 2px 6.7px}}
 .dto .at{flex-flow:row wrap;align-items:baseline;gap:0 6px}.dto .at small{white-space:nowrap}.dto .at b{max-width:100%}.dto .at b span{overflow:hidden;text-overflow:ellipsis}
 .dto .at small{font-size:13px}.dto .at b{font-size:14px}
 .top .me.circ{width:44px;min-width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
