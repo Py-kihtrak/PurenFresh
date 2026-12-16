@@ -1,59 +1,65 @@
-# PurenFresh handoff (2026-12-14)
+# PurenFresh handoff (2026-12-15)
 
 ## Goal
-Pure N Fresh: vegetable delivery web app for Hyderabad, soft-launching to a few close people until FSSAI and paperwork are done (FSSAI is "Applied", not licensed). Orders open from 4 January.
+Pure N Fresh: vegetable delivery web app for Hyderabad. Soft launch to a few people until FSSAI is done ("Applied", not licensed). Orders open 4 January.
 
-Stack: single `index.html` (inline CSS/JS), Supabase RPC backend (source of truth), Google Sheet + Apps Script as admin view, Netlify hosting, domain `purenfresh.co.in` (Netlify DNS).
+Stack: single `index.html` (inline CSS/JS) + `links.html`; Supabase RPC backend (source of truth); Google Sheet + Apps Script as admin view; **Cloudflare Pages** hosting at `www.purenfresh.co.in`.
 
-Now being discussed: **delivery to high-rise apartments** outside the delivery zones.
+This session: final logo kit, new header/footer, links page, move to Cloudflare, delivery route planner, bulk-order contact.
 
-## Completed
-- Welcome popup on every load for logged-out users, and "Orders open from 4 January" notice. Remove with `PROMO` in `index.html`.
-- Dark header (`#12372A`).
-- Order feedback: five faces after Delivered, reason chips, comment, call-me. RPCs `submit_feedback`, `my_feedback` (`supabase/sql/08_feedback.sql`), `sync_pull` returns `feedback` (`07_sheet_sync.sql`). User has run both SQL files.
-- `../apps-script/Code.feedback.gs` (outside the repo): Feedback tab, email alert for ratings 3 and below. `Code.gs` is the untouched original.
-- Domain connected to Netlify.
+## Completed (live on `main`, last commit `8844b14`)
+- **Branding:** kit logos in `img/pure-n-fresh-*.svg`, favicons in the root, animated badge on the landing screen. Brand name recoloured to site cream `#F2E8CF`; header/footer green `#113F28`.
+- **Header:** icon + name centred; the logo row scrolls away on phones (`--lh`, negative sticky `top`), the 56px delivery/login row stays. One row from 760px. **Footer:** stacked logo, gold headings.
+- **Logo click:** `goHome()` returns to the shop from order, checkout, edit and sign-up pages. Keeps the bag, except when it holds an order being edited.
+- **Bulk/regular orders:** strip under the banner (`introCard()`, `BULK_MSG`) and a button in `links.html`, both open WhatsApp prefilled. No backend.
+- Netlify badge spacing and the UPI note removed from the bag bar.
+- **Cloudflare Pages** project `purenfresh`: branch `main`, build `sh build.sh`, output `dist`. Served from India (MAA/BOM) on every test so far.
+- **Netlify** now only does DNS and the 301 from `purenfresh.co.in` to `www` (first rule in `_redirects`).
+- **Route planner:** `../apps-script/Routes.gs` (outside the repo), tests in `Routes.test.js` (`node Routes.test.js`, all passing, fake Sheet and Maps). Any number of riders via `ROUTE.riders`, one booking drop only if riders cannot finish on time, one shared link per 4 stops.
 
 ## Current state
-- Branch `supabase`: clean before this file, last commit `6039d8a`, level with `origin/supabase`, 18 commits ahead of `main`.
-- No tests exist. No failing checks known.
-- `HANDOFF.md` (new) and the `_redirects` line that hides it from the live site are uncommitted.
-- Not confirmed: `Code.feedback.gs` pasted into the live Sheet, test feedback email sent, automatic sync on, "Mark shop live" clicked, which branch Netlify deploys.
-- High-rise feature: brainstorm only, no code.
-
-### High-rise proposal (not yet approved)
-- User's rule: minimum 10 orders, minimum value ₹500 if outside the zones.
-- Suggested: 10 different customers, same delivery day, fixed slot with cut-off; "6 of 10" counter; missed slot rolls over or cancels free; ₹500 per order; Buildings list in the Sheet (published like Zones); one resident point person per building; pilot 2-3 buildings.
-- Open: delivery fee; hold payment until unlocked or take upfront; approval of the rules.
-- Research found no published per-society minimums.
+- Working tree clean except this file and untracked `.impeccable/` (design-checker settings, do not commit).
+- Verified live: both pages, the apex redirect, private files hidden.
+- `Routes.gs` is in the live Sheet and automatic sync is on (user confirmed 15 Dec). Not confirmed: the shared route link on a phone.
+- Not confirmed: Airtel and Vi speed; bulk WhatsApp links on a phone; login/order/map on `www`; `Code.feedback.gs` live in the Sheet, "Mark shop live" clicked.
+- QR code made and shared by the user. `https://www.purenfresh.co.in/links` must keep working.
 
 ## Dead ends / gotchas
-- Sheet sync never deletes. Clear test data with **Clear contents**, not row deletion (deleted rows made new orders append far down). This caused the "orders not syncing" report; `PULL_SINCE` was a wrong first guess.
-- Zone edits in the Sheet do nothing until **Publish prices**.
-- `pin_hash` not appearing in the Sheet is by design.
-- "Site not live" on home Wi-Fi was stale ISP DNS, not a Netlify fault.
-- `PROMO` must stay top-level (nested scope gave `PROMO is not defined`).
-- Screenshots crop at the 375 mobile preset; use 340x720.
+- **Cloudflare Workers** hosting was rejected: Jio went to Amsterdam/Singapore. Pages uses different addresses and stays in India. `wrangler.jsonc` is only there for a possible future move.
+- Do not move the nameservers to Cloudflare without re-testing: a proxied free zone would probably get the slow addresses. `www` must stay a plain CNAME to `purenfresh.pages.dev`.
+- Cloudflare does not support 404 rules in `_redirects`. `build.sh` is the allowlist: **a new public file must be added there** or it will not be published.
+- Do not delete the Netlify site or its DNS. Each push to `main` still costs 15 of 300 monthly Netlify credits unless its auto-publishing is stopped.
+- Files are CRLF on disk (`core.autocrlf=true`): match line endings in scripted edits.
+- `/img/*` is cached for 30 days: use a new filename when an image changes.
+- Built-in browser pane throttles animation (about 3 frames in 2 s); slow badge there is not a bug.
+- Apps Script Maps has no two-wheeler mode (plans by car roads). Google links allow 3 waypoints + destination on mobile browsers.
+- Route settings live in `Routes.gs`, not the Settings tab: that tab is published to the app.
+- Sheet sync never deletes: use Clear contents, not row deletion. Zone and Settings edits need **Publish prices**.
+- House numbers such as `12-5-44` can turn into dates in Orders `Address`. User chose to skip the fix (15 Dec). The planner shows "CHECK HOUSE NUMBER IN THE APP" for those rows.
+- `PROMO` must stay top-level.
+- The logo kit folder has moved from Downloads; use the files in `img/`.
 
 ## Next steps
-- [ ] Get the user's decisions on the open high-rise questions.
-- [ ] Read the out-of-zone path (`join_waitlist`, address save and order checks in `06_shop_functions.sql`, address screen in `index.html`).
-- [ ] Present the design; build only after approval.
-- [ ] Confirm go-live items: Sheet script, sync, test email, test order then clear, "Mark shop live".
-- [ ] Later, optional: security headers in `_headers`, title/share/canonical tags for the domain, rotate Supabase secret key once the old Sheet is retired, merge `supabase` into `main`.
+- [ ] Run `supabase/sql/09_phone_check.sql` (sign-up says early when a number already has an account; the page works without it, but only says so on the last step).
+- [ ] Check live: Forgot PIN panel (`openForgot`), login with a temporary PIN (Sheet menu -> Supabase -> normal login box, valid 24 hours), mandatory digits-only new PIN panel with Log out link (`sheet(h, true)`, `lockSheet`). All tested in demo mode only; the user tested a temporary PIN login live on 16 Dec.
+- [ ] Supabase free plan has no automatic backups. The Sheet sync copies orders, customers, addresses and payments, but is not a restorable backup. Offered: a free regular backup before 4 January, or Pro at $25/month.
+- [ ] Ask for bulk minimum quantity and notice period, then add them to the strip.
+- [ ] Regular orders, brainstorm only: saved basket + chosen days, customer confirms and pays that day's price, Sheet lists who is due. Automatic wallet orders later.
+- [ ] High-rise deliveries, brainstorm only: 10 customers per building and day, Rs 500 minimum outside zones. Open: fee, when to collect payment, rules approval.
+- [ ] Small old bug: on small phones the category pills (`.rail` z-index 6) can cover the bag bar (`.bar` z-index 5).
+- [ ] Clean-up: stop Netlify auto-publishing, remove the `trial` address, decide if `links.html` should leave `noindex`.
 
 ## Rules
-- Customers and orders never publicly readable. Secret key never in chat or the page.
-- Big changes only after approval. Commit only when asked.
+- Customers and orders are never publicly readable. Secret key never in chat or the page.
+- Brainstorm and get approval before big changes; show mockups first (temporary `preview/` folder, deleted after approval). Commit or push only when asked: the user runs the git commands.
 - Concise answers; no invented claims.
 
 ## Key files
-- `index.html`
-- `supabase/sql/06_shop_functions.sql` (zones, addresses, orders, waitlist)
-- `supabase/sql/07_sheet_sync.sql`, `08_feedback.sql`
+- `index.html`, `links.html`
+- `build.sh`, `_redirects`, `_headers`
+- `../apps-script/Routes.gs`, `Routes.test.js`, `Code.feedback.gs` (`Code.gs` is the untouched original)
+- `supabase/sql/06_shop_functions.sql` (zones, orders, `place_order`, `next_date`), `07_sheet_sync.sql`
 - `supabase/GOLIVE.md`, `supabase/SETUP.md`
-- `../apps-script/Code.feedback.gs`
-- `_redirects`, `_headers`
 
 ## Testing without the backend
-Copy the site to the scratchpad, set `const SUPA_URL='';` (demo mode), serve with `python -I -m http.server`.
+Copy the site to the scratchpad, set `const SUPA_URL='';` (demo mode), serve with `python -I -m http.server`. Demo login: seed `localStorage` `veg_demo3` and `veg_me` (`token:'demo'`). Check at 360x740 and 1280x800.

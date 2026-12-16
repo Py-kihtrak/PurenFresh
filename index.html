@@ -193,7 +193,6 @@ details.alt{margin-top:12px;border:1px solid var(--line);border-radius:12px;padd
 .pk span{flex:1;white-space:nowrap}.pk b{white-space:nowrap}.pk i{font-style:normal;font-size:11px;font-weight:700;color:#1d6b32;background:#e3f3e7;border-radius:6px;padding:1px 4px}
 .pk.on{border-color:var(--leaf);background:var(--leaf);color:#fff}.pk.on i{background:rgba(255,255,255,.2);color:#fff}
 .gq{font-size:12px;color:var(--mute)}
-.pinrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .payhead{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:12px 14px;margin:4px 0}
 .payhead span{display:block}.payhead b{font-size:17px;letter-spacing:.02em}.payhead .amt{font-size:26px;color:var(--leaf2)}
 .pst{margin:10px 0 8px;font-size:14px;font-weight:600;border-radius:10px;padding:8px 10px}.pst.ok{background:#e3f3e7;color:#1d6b32}.pst.chk{background:var(--warn);color:var(--warnInk)}.pst.due{background:#fde7e4;color:#a3271a}
@@ -534,13 +533,13 @@ body.hasco #cta,body.hasco .waf{display:none}
 .tick circle{stroke-dasharray:190;animation:tdraw .5s ease-out both}
 .tick path{stroke-dasharray:60;--d:60;animation:tdraw .45s .3s ease-out both}
 .dok h2,.dok p,.sxw h2,.sxw p{animation:thxup .4s .35s ease-out both}
-.sxb.fwd{animation:sxf .28s cubic-bezier(.2,.8,.2,1)}.sxb.back{animation:sxb .28s cubic-bezier(.2,.8,.2,1)}
+.sxb.fwd{animation:sxf .28s cubic-bezier(.2,.8,.2,1)}.sxb.rev{animation:sxb .28s cubic-bezier(.2,.8,.2,1)}
 .mapinfo.ok .mi svg path{--d:24;animation:tdraw .4s ease-out both}
 .mapinfo{animation:dpop2 .25s ease-out}
 .pin{transition:transform .18s cubic-bezier(.2,1.4,.4,1)}.mapbox.lift .pin{transform:translate(-50%,-100%) translateY(-9px)}
 .av.pop,.li.pop{animation:dpop .4s cubic-bezier(.2,1.4,.4,1)}
 }
-@media (prefers-reduced-motion:reduce){.sxb.fwd,.sxb.back{animation:dfade .2s}}
+@media (prefers-reduced-motion:reduce){.sxb.fwd,.sxb.rev{animation:dfade .2s}}
 @keyframes dpop{from{transform:translateY(12px) scale(.94);opacity:0}}
 @keyframes dpop2{from{transform:scale(.97);opacity:.4}}
 @keyframes dfade{to{opacity:0}}
@@ -577,6 +576,8 @@ body.hasco #cta,body.hasco .waf{display:none}
 .top .dto .dpin{background:rgba(242,232,207,.16);color:#A7C957}
 .top .me{background:#F2E8CF;color:#113F28;border-color:#F2E8CF}.top .me,.top .me *{color:#113F28}
 @media(min-width:760px){.top{--lh:0px}.hrow{display:grid;grid-template-columns:1fr auto 1fr}.logo{grid-area:1/2}.top .dto{grid-area:1/1;justify-self:start}.top .me{grid-area:1/3}}
+.pinout{margin:14px 0 0;text-align:center;font-size:14px;color:var(--mute)}.pinout .linkbtn{font-size:14px}
+#fp_wa{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:16px}#fp_have{margin-top:10px}.dcard .how{margin:18px 0 0;text-align:left}
 /* order feedback */
 .fbrow{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
 .fbrow>b{display:block;font-size:14px;margin-bottom:6px}
@@ -688,6 +689,7 @@ const Demo=(()=>{
   const ok=(ph,tk)=>{const d=db();return d.cust&&tk==='demo'&&d.cust.phone===ph};
   return {
     getInit:(ph,tk)=>P(init(db(),ok(ph,tk))),
+    phoneTaken:ph=>{const d=db();return P({taken:!!d.cust&&d.cust.phone===ph})},
     register:c=>{const d=db();if(d.cust&&d.cust.phone===c.phone)return no('This number is already registered. Please log in with your PIN.');
       try{if(c.addr)saveA({addrs:[]},c.addr)}catch(e){return no(e.message)}
       Object.assign(d,{cust:{phone:c.phone,name:c.name,pin:c.pin},addrs:[],ord:[],pays:[]});if(c.addr)saveA(d,c.addr);save(d);return P({token:'demo',init:init(d,true)})},
@@ -722,7 +724,7 @@ const Demo=(()=>{
 })();
 
 /* Each action is a database function in Supabase; this maps the page's arguments to its parameters. */
-const RPC={getInit:['get_init','p_phone','p_token'],register:['register','p'],login:['login','p_phone','p_pin'],logout:['logout','p_phone','p_token'],
+const RPC={getInit:['get_init','p_phone','p_token'],register:['register','p'],phoneTaken:['phone_taken','p_phone'],login:['login','p_phone','p_pin'],logout:['logout','p_phone','p_token'],
   setPin:['set_pin','p_phone','p_token','p_pin'],changePin:['change_pin','p_phone','p_token','p_pin'],saveAddress:['save_address','p_phone','p_token','p_address'],deleteAddress:['delete_address','p_phone','p_token','p_id'],
   placeOrder:['place_order','p_phone','p_token','p_lines','p_addr_id','p_edit_id','p_expected'],cancelOrder:['cancel_order','p_phone','p_token','p_order_id'],
   requestTopup:['request_topup','p_phone','p_token','p_amount'],iPaid:['i_paid','p_phone','p_token','p_pay_id'],history:['my_history','p_phone','p_token'],
@@ -919,6 +921,7 @@ function render(){
   if(!loggedIn()){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="var(--bg)"/></svg></span><span class="at"><small>Do we deliver?</small><b>Check area</b></span>';dt.setAttribute('aria-label','Check if we deliver to your area')}
   if(ca){dt.innerHTML='<span class="dpin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><path d="M9 11.2 12 8.6l3 2.6V14H9z" fill="var(--bg)"/></svg></span><span class="at"><small>Deliver to</small><b><span>'+esc(ca.label)+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></b></span>';
     dt.setAttribute('aria-label','Delivering to '+ca.label+', '+ca.flat+'. Change address')}
+  if(sheetLocked&&!(loggedIn()&&S.customer.mustChangePin))closeSheet();
   if(signup)return renderSignup();
   if(loggedIn()&&!S.addresses.length)return renderPinFirst();
   if(checkout&&cartLines().length)return renderCheckout();
@@ -1195,14 +1198,15 @@ function signIn(r,phone){render.askedPin=false;me={phone,token:r.token};LS.set('
 
 /* ---------- log in ---------- */
 const NOACC=/^No account with this number/;
-function openLogin(){
-  const last=me.phone||LS.get('veg_last')||'';
-  dialog('<img class="dlogo" src="img/login-basket.webp" alt="" width="150" height="116"><h2 id="dlgT">Welcome back</h2><p class="dsub">Log in with your mobile number and PIN.</p>'+
+/* o.temp = came from the Forgot PIN panel with a temporary PIN, o.ph = number already typed. Also used as a click handler, so o can be an event */
+function openLogin(o){
+  const temp=!!o&&o.temp===true,last=temp&&o.ph||me.phone||LS.get('veg_last')||'';
+  dialog('<img class="dlogo" src="img/login-basket.webp" alt="" width="150" height="116"><h2 id="dlgT">Welcome back</h2><p class="dsub">'+(temp?'Log in with the temporary PIN we sent you on WhatsApp. You will then choose a new one.':'Log in with your mobile number and PIN.')+'</p>'+
     '<label for="l_ph">Mobile number</label><div class="fld" id="l_phW"><span class="pre" aria-hidden="true">+91</span><input id="l_ph" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile" value="'+esc(last)+'"></div>'+
-    '<label for="l_pin">4-digit PIN</label>'+pinBox('l_pin','4-digit PIN','current-password')+
+    '<label for="l_pin">'+(temp?'Temporary PIN':'4-digit PIN')+'</label>'+pinBox('l_pin',temp?'Temporary PIN':'4-digit PIN',temp?'one-time-code':'current-password')+
     '<p class="derr" id="l_err" role="alert"></p>'+
     '<button class="btn full" id="l_go" type="button"><span class="sp2" aria-hidden="true"></span><span id="l_goT">Log in</span></button><p class="dst" id="l_st" aria-live="polite"></p>'+
-    '<div class="dlinks"><a href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent('Hi, I forgot my PIN. My number is ')+'" target="_blank" rel="noopener">Forgot PIN?</a><button class="linkbtn" id="l_new" type="button">New here? Create account</button></div>');
+    '<div class="dlinks"><button class="linkbtn" id="l_forgot" type="button">Forgot PIN?</button><button class="linkbtn" id="l_new" type="button">New here? Create account</button></div>');
   const err$=$('#l_err'),setErr=(m,box)=>{err$.textContent=m||'';if(box)shake(box)};
   const P=pinWire('l_pin',()=>go(),()=>setErr(''));
   const go=()=>{if(dlgLock)return;const ph=$('#l_ph').value.replace(/\D/g,''),pin=P.inp.value;
@@ -1222,7 +1226,18 @@ function openLogin(){
   $('#l_ph').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();P.inp.focus()}});
   P.inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   $('#l_new').onclick=()=>{if(dlgLock)return;closeDialog(startSignup)};
+  $('#l_forgot').onclick=()=>{if(!dlgLock)openForgot($('#l_ph').value)};
   setTimeout(()=>{(/^[6-9]\d{9}$/.test(last)?P.inp:$('#l_ph')).focus()},90);
+}
+function openForgot(v){
+  const ph=/^[6-9]\d{9}$/.test(v)?v:'';
+  dialog('<h2 id="dlgT">Forgot your PIN?</h2><p class="dsub">We will send you a temporary one.</p><ol class="how">'+
+    '<li><b>Message us on WhatsApp</b><span>Use the number you registered with, so we know it is you.</span></li>'+
+    '<li><b>Get a temporary PIN</b><span>We reply with 4 digits. They work for 24 hours.</span></li>'+
+    '<li><b>Log in and choose a new PIN</b><span>Type the temporary PIN in the usual PIN box.</span></li></ol>'+
+    '<a class="btn full" id="fp_wa" href="https://wa.me/'+esc(S.settings.whatsapp)+'?text='+encodeURIComponent('Hi, I forgot my PIN. Please send me a temporary PIN. My number is '+ph)+'" target="_blank" rel="noopener">Request on WhatsApp</a>'+
+    '<button class="btn alt full" id="fp_have" type="button">I have a temporary PIN</button>');
+  $('#fp_have').onclick=()=>openLogin({temp:true,ph});$('#fp_wa').focus({preventScroll:true});
 }
 /* ---------- log out ---------- */
 function doLogout(){
@@ -1230,7 +1245,7 @@ function doLogout(){
   dialog('<div class="dok"><span class="sp2 show big" aria-hidden="true"></span><h2 id="dlgT">Logging you out…</h2><p>One moment</p></div>',{noX:true});dlgLock=true;
   api('logout',me.phone,me.token).then(r=>{me={};LS.set('veg_me',{});cart={};editId=null;shopping=true;setS(r);
     dialogDone(nm?'See you soon, '+nm:'See you soon','You are logged out.',()=>{render.swap=true;render();window.scrollTo(0,0)},true)})
-  .catch(e=>{dlgLock=false;closeDialog();err(e)})}
+  .catch(e=>{dlgLock=false;closeDialog();err(e);openSetPin(true)})} /* still logged in: a temporary PIN must still be replaced */
 
 /* ---------- create account: its own page, two short steps and a welcome ---------- */
 let signup=null;
@@ -1259,12 +1274,21 @@ function nextSignup(){
   if(!/^[6-9]\d{9}$/.test(ph)){fe('e_ph','Enter a valid 10-digit mobile number');shake($('#s_phW'));$('#s_ph').focus();return}
   if(!/^\d{4}$/.test(v.pin)){fe('e_pin','Choose a 4-digit PIN');$('#s_pin').focus();return}
   if(v.pin!==v.pin2){fe('e_pin','The two PINs don\'t match. Type the second one again.');const w=$('#s_pin2W');w.classList.add('bad');shake(w);$('#s_pin2').value='';v.pin2='';$('#s_pin2').dispatchEvent(new Event('focus'));$('#s_pin2').focus();return}
-  v.name=name;v.phone=ph;sg.step=2;sg.dir=1;sg.err='';drawSignup();window.scrollTo(0,0)}
+  v.name=name;v.phone=ph;
+  const b=$('#sxGo');sg.busy=true;b.classList.add('ld');$('#sxGoT').textContent='Checking your number…';
+  const next=taken=>{sg.busy=false;if(signup!==sg)return;b.classList.remove('ld');$('#sxGoT').textContent='Continue';
+    if(taken)return numberTaken(ph);
+    v.phone=ph;sg.step=2;sg.dir=1;sg.err='';drawSignup();window.scrollTo(0,0)};
+  /* if the check fails or is slow, carry on: creating the account checks the number again */
+  Promise.race([api('phoneTaken',ph),new Promise(r=>setTimeout(r,5000))]).then(r=>next(!!(r&&r.taken)),()=>next(false))}
+function numberTaken(ph){
+  $('#e_ph').innerHTML='This number already has an account. <button class="linkbtn" id="sxTaken" type="button">Log in</button>';
+  $('#sxTaken').onclick=()=>{LS.set('veg_last',ph);openLogin()};shake($('#s_phW'));$('#s_phW').scrollIntoView({block:'center'})}
 function drawSignup(){
   const sg=signup,B=$('#sxBody'),st=sg.step,v=sg.v,P=$('#sxP'),go=$('#sxGo'),hint=$('#sxHint');
   P.children[1].classList.toggle('on',st>=2);P.children[0].classList.add('on');P.hidden=st===3;P.setAttribute('aria-label','Step '+Math.min(st,2)+' of 2');
   $('#sxBack').hidden=st===3;go.classList.remove('ld');
-  B.classList.remove('fwd','back');void B.offsetWidth;B.classList.add(sg.dir>0?'fwd':'back');
+  B.classList.remove('fwd','rev');void B.offsetWidth;B.classList.add(sg.dir>0?'fwd':'rev');
   if(st!==2&&MAP){try{MAP.remove()}catch(e){}MAP=null}
   if(st===1){
     $('#sxT').textContent='Create your account';$('#sxS').textContent='About a minute. You won\'t type this again.';
@@ -1281,7 +1305,7 @@ function drawSignup(){
     $('#s_ph').addEventListener('input',e=>{v.phone=e.target.value.replace(/\D/g,'');fe('e_ph','');if(/^[6-9]\d{9}$/.test(v.phone))P1.inp.focus()});
     $('#s_name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#s_ph').focus()}});
     $('#sxLogin').onclick=openLogin;
-    if(sg.err){fe('e_ph',sg.err);sg.err=''}
+    if(sg.err){sg.err='';numberTaken(v.phone)}
   }else if(st===2){
     $('#sxT').textContent='Where should we deliver?';$('#sxS').textContent='Put the pin on your gate. We check your area.';
     $('#sxGoT').textContent='Create account';hint.textContent='We use these details only to deliver your orders and never share them.';
@@ -1304,8 +1328,12 @@ function doRegister(d){
 function openCheckout(){startSignup()}
 /* change = the customer logged in with a temporary PIN from the shop and now picks their own */
 function openSetPin(change){
-  sheet('<h2>'+(change?'Choose your new PIN':'Set a 4-digit PIN')+'</h2><p class="note">'+(change?'You logged in with a temporary PIN. Choose your own now. ':'So you can log in on any phone. ')+'Like an ATM PIN: keep it to yourself.</p><div class="pinrow"><div><label for="s_pin">PIN</label><input id="s_pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div><div><label for="s_pin2">Repeat PIN</label><input id="s_pin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div></div><button class="btn full" id="s_go" style="margin-top:14px">Save PIN</button>');
-  $('#s_go').onclick=()=>{const a=$('#s_pin').value;if(!/^\d{4}$/.test(a))return toast('Choose a 4-digit PIN');if(a!==$('#s_pin2').value)return toast('The two PINs don\'t match');
+  if(change&&!(loggedIn()&&S.customer.mustChangePin))return;
+  sheet('<h2>'+(change?'Choose your new PIN':'Set a 4-digit PIN')+'</h2><p class="note">'+(change?'You logged in with a temporary PIN. Choose your own now. ':'So you can log in on any phone. ')+'Like an ATM PIN: keep it to yourself.</p><label for="s_pin">New PIN</label>'+pinBox('s_pin','New 4-digit PIN','new-password')+'<label for="s_pin2">Repeat the PIN</label>'+pinBox('s_pin2','Repeat the PIN','new-password')+'<p class="ferr" id="e_pin" role="alert"></p><button class="btn full" id="s_go" style="margin-top:14px">Save PIN</button>'+(change?'<p class="pinout">Not you? <button class="linkbtn" id="s_out" type="button">Log out</button></p>':''),change);
+  if(change)$('#s_out').onclick=doLogout;
+  const P1=pinWire('s_pin',()=>P2.inp.focus(),()=>fe('e_pin','')),P2=pinWire('s_pin2',null,()=>fe('e_pin',''));
+  $('#s_go').onclick=()=>{const a=P1.inp.value;if(!/^\d{4}$/.test(a)){fe('e_pin','Choose a 4-digit PIN');P1.inp.focus();return}
+    if(a!==P2.inp.value){fe('e_pin','The two PINs don\'t match. Type the second one again.');P2.bad();P2.clear();P2.inp.focus();return}
     act(['Saving your PIN…'],api(change?'changePin':'setPin',me.phone,me.token,a)).then(r=>{setS(r);closeSheet();render();toast('PIN saved.')}).catch(err)};
 }
 function openWaitlist(pos,name,phone){
@@ -1401,10 +1429,13 @@ function openConfirm(o){
   sheet('<h2>Skip the order to '+esc(o.label)+' on '+esc(fmtDate(S.deliveryDate))+'?</h2><p>'+(paid?rs(o.total)+' goes back to your wallet for your next order.':'Nothing to pay for this order any more.')+'</p><div class="seg"><button id="no">Keep order</button><button id="yes" class="on" style="background:var(--tom);border-color:var(--tom)">Yes, skip</button></div>');
   $('#no').onclick=closeSheet;$('#yes').onclick=()=>act(['Skipping order…'],api('cancelOrder',me.phone,me.token,o.id)).then(r=>{setS(r);closeSheet();render();toast(paid?'Order skipped. Amount is in your wallet.':'Order skipped.')}).catch(err);
 }
-function sheet(h){if(MAP&&!document.getElementById('app').contains(MAP.getContainer())){try{MAP.remove()}catch(e){}MAP=null}$('#sheetIn').onclick=null;$('#sheetIn').innerHTML='<button class="x" id="sheetX" aria-label="Close">×</button>'+h;$('#sheetX').addEventListener('click',e=>{e.stopPropagation();closeSheet()});$('#sheet').classList.add('on');$('#sheetIn').scrollTop=0}
-function closeSheet(){$('#sheet').classList.remove('on');if(MAP&&$('#sheetIn').contains(MAP.getContainer())){try{MAP.remove()}catch(e){}MAP=null}if(drawLater)setTimeout(()=>{if(drawLater&&S)redraw()},0)}
-$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet()});
+/* locked = no close button, no tap outside, and the page behind cannot be reached (temporary PIN must be replaced) */
+let sheetLocked=false;
+function lockSheet(on){sheetLocked=!!on;document.querySelectorAll('.top,main,#bar,#waF').forEach(x=>x.inert=sheetLocked)}
+function sheet(h,locked){lockSheet(locked);if(MAP&&!document.getElementById('app').contains(MAP.getContainer())){try{MAP.remove()}catch(e){}MAP=null}$('#sheetIn').onclick=null;$('#sheetIn').innerHTML=(locked?'':'<button class="x" id="sheetX" aria-label="Close">×</button>')+h;if(!locked)$('#sheetX').addEventListener('click',e=>{e.stopPropagation();closeSheet()});$('#sheet').classList.add('on');$('#sheetIn').scrollTop=0}
+function closeSheet(){lockSheet(false);$('#sheet').classList.remove('on');if(MAP&&$('#sheetIn').contains(MAP.getContainer())){try{MAP.remove()}catch(e){}MAP=null}if(drawLater)setTimeout(()=>{if(drawLater&&S)redraw()},0)}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet'&&!sheetLocked)closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheetLocked&&$('#sheet').classList.contains('on'))closeSheet()});
 function openAddrPicker(){
   const max=S.settings.maxAddresses||5,cur=curAddr();let armed=null;
   sheet('<h2>Deliver to</h2>'+S.addresses.map(a=>'<div class="addr'+(cur&&a.id===cur.id?' on':'')+'"><button class="pick" data-pick="'+esc(a.id)+'">'+addrCard(a)+'</button><div class="acts"><button class="linkbtn" data-ed="'+esc(a.id)+'">Edit</button><button class="linkbtn del" data-del="'+esc(a.id)+'">Delete</button></div></div>').join('')+
