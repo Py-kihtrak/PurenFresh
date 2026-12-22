@@ -110,7 +110,7 @@ begin
 end $$;
 
 -- everything that changed since p_since, shaped like your Sheet tabs. PINs are never sent.
--- (needs 08_feedback.sql run first)
+-- (needs 08_feedback.sql and 10_riders.sql run first)
 create or replace function public.sync_pull(p_since timestamptz default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_since timestamptz := coalesce(p_since, '2000-01-01'::timestamptz); v_now timestamptz := now(); v_out jsonb;
@@ -126,7 +126,8 @@ begin
         'MapLink', case when o.lat is null then ''
                    else 'https://www.google.com/maps/search/?api=1&query=' || o.lat || ',' || o.lng end,
         'ListTotal', l.list_total, 'DiscountPct', case when l.item_id = 'FEE' then null else l.discount_pct end,
-        'PayID', o.pay_id, 'PayMode', o.pay_mode) order by o.placed_at, o.id, l.line_no), '[]'::jsonb)
+        'PayID', o.pay_id, 'PayMode', o.pay_mode,
+        'DeliveredAt', app.sheet_time(o.delivered_at), 'Rider', o.route, 'Issue', o.issue) order by o.placed_at, o.id, l.line_no), '[]'::jsonb)
       from app.orders o join app.order_lines l on l.order_id = o.id
      where o.updated_at >= v_since
         or exists (select 1 from app.order_lines m where m.order_id = o.id and m.updated_at >= v_since)),

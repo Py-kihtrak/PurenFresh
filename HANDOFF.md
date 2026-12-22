@@ -17,6 +17,19 @@ This session: final logo kit, new header/footer, links page, move to Cloudflare,
 - **Netlify** now only does DNS and the 301 from `purenfresh.co.in` to `www` (first rule in `_redirects`).
 - **Route planner:** `../apps-script/Routes.gs` (outside the repo), tests in `Routes.test.js` (`node Routes.test.js`, all passing, fake Sheet and Maps). Any number of riders via `ROUTE.riders`, one booking drop only if riders cannot finish on time, one shared link per 4 stops.
 
+## Rider delivery system (built 22 Dec on `dev`, not committed, not run live)
+- `supabase/sql/10_riders.sql`: `app.riders`, `app.rider_sessions` (30 days), order columns `qr_code` (8 random chars,
+  32-letter alphabet), `rider` (phone), `route` (name), `stop_no`, `bags`, `delivered_at/by`, `issue`, `issue_at`.
+  Public: `rider_login/set_pin/logout/today/deliver/undo/issue`, `scan_order`, `order_check`. Sheet only:
+  `sync_riders`, `sync_rider_temp_pin`, `sync_routes`. `07` re-run adds DeliveredAt, Rider, Issue to `sync_pull`.
+- `rider.html` serves `/rider` and `/o/<code>` (Cloudflare rule written by `build.sh` into `dist/_redirects`).
+  Demo mode: rider 9876500002, PIN 1234; codes DEMOD101..DEMOD401; customer last 4 = 0 + last 3 of the id.
+- Sheet: Riders tab (published with Publish prices), "Give a rider a temporary PIN", NOT PAID tick box on BuyList
+  (unticked unpaid orders are not bought, packed or routed), rider names as Vehicles, one stop number per order,
+  Bags column, "Send to riders" (Packing re-sort, Labels tab, re-plan warning). Tests: `node Riders.test.js`.
+- Test steps: `supabase/RIDERS.md`. Not done: SQL never run (no local Postgres); live sign-in, scanning on a phone,
+  the Cloudflare rewrite and printing.
+
 ## Current state
 - Working tree clean except this file and untracked `.impeccable/` (design-checker settings, do not commit).
 - Verified live: both pages, the apex redirect, private files hidden.
@@ -40,6 +53,10 @@ This session: final logo kit, new header/footer, links page, move to Cloudflare,
 - The logo kit folder has moved from Downloads; use the files in `img/`.
 
 ## Next steps
+- [ ] Work on branch `dev` (preview `https://dev.purenfresh.pages.dev`, same real database), then merge into `main`.
+- [ ] `../apps-script/Profit.gs` (new): Purchases, Expenses and Daily profit tabs. `Code.feedback.gs` has the menu lines and a safer default date in `askDate_`. Tests: `node Profit.test.js`. Not confirmed in the live Sheet.
+- [ ] "Orders open from 4 January" (`PROMO.notice`) is only text: the shop accepts orders now. Proposed: block orders in `place_order` until the date, and drop the notice by itself on the day. Awaiting approval.
+- [ ] Clear test orders from Supabase and the Sheet before opening.
 - [ ] Run `supabase/sql/09_phone_check.sql` (sign-up says early when a number already has an account; the page works without it, but only says so on the last step).
 - [ ] Check live: Forgot PIN panel (`openForgot`), login with a temporary PIN (Sheet menu -> Supabase -> normal login box, valid 24 hours), mandatory digits-only new PIN panel with Log out link (`sheet(h, true)`, `lockSheet`). All tested in demo mode only; the user tested a temporary PIN login live on 16 Dec.
 - [ ] Supabase free plan has no automatic backups. The Sheet sync copies orders, customers, addresses and payments, but is not a restorable backup. Offered: a free regular backup before 4 January, or Pro at $25/month.
@@ -55,7 +72,8 @@ This session: final logo kit, new header/footer, links page, move to Cloudflare,
 - Concise answers; no invented claims.
 
 ## Key files
-- `index.html`, `links.html`
+- `index.html`, `links.html`, `rider.html`
+- `supabase/sql/10_riders.sql`, `supabase/RIDERS.md`, `../apps-script/Riders.test.js`
 - `build.sh`, `_redirects`, `_headers`
 - `../apps-script/Routes.gs`, `Routes.test.js`, `Code.feedback.gs` (`Code.gs` is the untouched original)
 - `supabase/sql/06_shop_functions.sql` (zones, orders, `place_order`, `next_date`), `07_sheet_sync.sql`

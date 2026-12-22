@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pure N Fresh | Rider</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#113F28">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Telugu:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* One page for riders (/rider) and for the QR code on each bag (/o/<code>, rewritten here by build.sh).
+   Riders: big targets, one hand, works at 360 x 740. No payment anywhere. */
+:root{--dk:#113F28;--gr:#1F6B3A;--gold:#F0A41C;--cream:#FFF8EC;--bg:#F4F1EA;--card:#fff;--mute:#4B5A4E;--line:#D9D3C4;--ok:#DDEFD9;
+  --bad:#B0461A;--badbg:#FDE7D8;--warn:#8A5A00;--warnbg:#FCEFD2}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--dk);font:16px/1.4 "Plus Jakarta Sans","Noto Sans Telugu",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--gr)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--dk);color:var(--cream);padding:14px 16px 16px}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow img{width:34px;height:34px;flex:none}
+.hrow .t{flex:1}
+.kick{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8CCB4B}
+h1{margin:0;font-size:24px;font-weight:800;line-height:1.15}
+.ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(255,248,236,.12);color:var(--cream);cursor:pointer}
+.ib svg{width:22px;height:22px}
+.prog{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.bar{flex:1;height:10px;border-radius:99px;background:rgba(255,248,236,.18);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+main{max-width:520px;margin:0 auto;padding:14px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lbl{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gr)}
+.stopno{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.stopno b{font-size:30px;font-weight:800;line-height:1}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--ok);color:var(--gr);font-size:13.5px;font-weight:800;white-space:nowrap}
+.who{margin:0;font-size:20px;font-weight:800}
+.addr{margin:0;font-size:16px;font-weight:600}
+.note{margin:0;font-size:14.5px;color:var(--mute);font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid var(--gr);background:var(--gr);color:#fff;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.out{background:#fff;color:var(--gr)}
+.btn.big{min-height:60px;border:0;background:var(--gold);color:var(--dk);font-size:19px}
+.btn.dark{background:var(--dk);border-color:var(--dk);color:var(--cream)}
+.btn[aria-disabled=true],.btn:disabled{opacity:.45;pointer-events:none}
+.links{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:space-between}
+.lk{min-height:44px;padding:0 6px;border:0;background:none;color:var(--gr);font-size:15px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.items{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14.5px;font-weight:600}
+.items small{display:block;color:var(--mute);font-weight:500}
+.flag{border:2px solid var(--bad);background:var(--badbg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.flag b{font-size:20px;font-weight:800;color:var(--bad)}
+.flag.w{border-color:var(--warn);background:var(--warnbg)}.flag.w b{color:var(--warn)}
+.flag.g{border-color:var(--gr);background:var(--ok)}.flag.g b{color:var(--gr)}
+.flag p{margin:0;font-weight:600}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-radius:14px;background:var(--card);text-align:left;cursor:pointer}
+.row .n{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:var(--gr);font-weight:800}
+.row .x{flex:1}.row .x b{display:block;font-size:16px}.row .x span{display:block;font-size:14px;color:var(--mute);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.on{outline:2px solid var(--gold)}
+.row.nh .n{background:var(--warnbg);color:var(--warn)}
+h2{margin:6px 2px 0;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+details{background:var(--card);border-radius:14px}
+summary{min-height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-weight:800;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Show";font-size:14px;color:var(--gr);text-decoration:underline}
+details[open] summary::after{content:"Hide"}
+.done{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--bg)}
+.done .x{flex:1;font-size:14.5px}.done .x b{display:block}.done .x span{color:var(--mute);font-weight:500}
+.undo{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--dk);background:#fff;font-weight:800;cursor:pointer}
+form{display:flex;flex-direction:column;gap:12px}
+label{font-weight:700;font-size:15px}
+input[type=tel],input[type=password],input[type=text],textarea{width:100%;min-height:52px;border:2px solid #C9D6C6;border-radius:12px;padding:0 14px;background:#fff;font-size:20px;font-weight:700}
+textarea{min-height:90px;padding:10px 14px;font-size:16px;font-weight:500;resize:vertical}
+.pin{letter-spacing:10px}
+.err{margin:0;padding:10px 12px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:700}
+.err:empty{display:none}
+.reasons{display:flex;flex-direction:column;gap:8px;border:0;margin:0;padding:0}
+.reasons label{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700;cursor:pointer}
+.reasons input{width:22px;height:22px;accent-color:var(--gr)}
+.reasons label:has(input:checked){border-color:var(--gr);background:var(--ok)}
+dialog{width:min(480px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:18px;padding:18px;color:var(--dk);background:var(--cream)}
+dialog::backdrop{background:rgba(17,63,40,.55)}
+dialog h3{margin:0 0 10px;font-size:20px;font-weight:800}
+.offline{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bad);color:#fff;font-weight:700}
+.offline span{flex:1}
+.offline button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:var(--bad);font-weight:800;cursor:pointer}
+.empty{text-align:center;padding:28px 16px}
+.foot{display:flex;justify-content:center}
+.brand{background:var(--dk);padding:12px;display:flex;justify-content:center}.brand img{width:112px;height:auto;display:block}
+.status{display:flex;align-items:center;gap:14px;background:var(--gr);color:#fff;border-radius:18px;padding:16px}
+.status i{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--dk)}
+.status i svg{width:26px;height:26px}
+.status b{display:block;font-size:22px;font-weight:800}.status span{color:#DDEFD9;font-weight:500;font-size:14px}
+.status.c{background:#6B6F69}
+.bill{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.bill li{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.bill li.t{border-top:2px solid var(--bg);padding-top:8px;font-weight:800;font-size:17px}
+.spin{display:grid;place-items:center;min-height:50vh;color:var(--mute);font-weight:700}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><p class="spin">Loading…</p></div>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<script>
+/* Leave SUPA_URL empty to run the built-in demo (rider 98765 00002, PIN 1234). Same project and key as index.html. */
+const SUPA_URL='https://ievnimakvagdtfbgavfz.supabase.co';
+const SUPA_KEY='sb_publishable_QfCF_9TTMOtkvwVeM-htMw_SXFQ2-Ki';
+const WA='918074475436';
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ICON={nav:'<path d="M3 11l18-8-8 18-2-8-8-2z"/>',call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  ref:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>'};
+const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>';
+
+/* ---------- talking to Supabase ---------- */
+const ARGS={rider_login:['p_phone','p_pin'],rider_set_pin:['p_phone','p_token','p_pin'],rider_logout:['p_phone','p_token'],rider_today:['p_phone','p_token'],
+  rider_deliver:['p_phone','p_token','p_order_id'],rider_undo:['p_phone','p_token','p_order_id'],rider_issue:['p_phone','p_token','p_order_id','p_reason','p_note'],
+  scan_order:['p_code','p_phone','p_token'],order_check:['p_code','p_last4','p_phone','p_token']};
+async function api(fn,...a){
+  if(!SUPA_URL)return Demo.call(fn,a);
+  const body={};ARGS[fn].forEach((k,i)=>body[k]=a[i]==null?'':a[i]);
+  let res;
+  try{res=await fetch(SUPA_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){const x=new Error('No signal. Check your internet, then tap Retry.');x.net=true;throw x}
+  const d=await res.json().catch(()=>null);
+  /* P0001 = a message written for people by our own SQL functions */
+  if(!res.ok)throw new Error(d&&d.code==='P0001'?d.message:'Something went wrong. Please try again.');
+  if(!d||!d.ok)throw new Error((d&&d.error)||'Something went wrong. Please try again.');
+  return d.data;
+}
+
+/* ---------- small helpers ---------- */
+const qty=(q,u)=>{q=Math.round(q*1000)/1000;return u==='kg'?(q<1?Math.round(q*1000)+' g':q+' kg'):q+' '+u};
+const day=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const clock=ms=>new Date(ms).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const mapUrl=s=>'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'&travelmode=two-wheeler';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function showErr(msg,retry){
+  let b=$('.offline');if(b)b.remove();if(!msg)return;
+  b=document.createElement('div');b.className='offline';b.setAttribute('role','alert');
+  b.innerHTML='<span>'+esc(msg)+'</span>'+(retry?'<button type="button">Retry</button>':'')+'<button type="button" aria-label="Close" class="cl">'+'×'+'</button>';
+  if(retry)b.querySelector('button').onclick=()=>{b.remove();retry()};
+  b.querySelector('.cl').onclick=()=>b.remove();
+  document.body.prepend(b);
+}
+function dialog(html,wire){const d=$('#dlg');d.innerHTML=html;wire&&wire(d);d.showModal();const f=d.querySelector('input,textarea,button');f&&f.focus()}
+
+/* ---------- rider: state ---------- */
+let me=LS.get('pnf_rider')||{},T=null,openId=null,skew=0,itemsOpen=false,busy=false;
+const now=()=>Date.now()+skew;
+const pending=s=>s.pending;
+function setToday(t){T=t;skew=t.now-Date.now()}
+async function act(fn,...a){ // every rider tap goes through here: one at a time, Retry on failure
+  if(busy)return;busy=true;showErr('');
+  const run=async()=>{try{setToday(await api(fn,me.phone,me.token,...a));draw()}
+    catch(e){if(/sign in again/i.test(e.message)){signOut(e.message);return}if(T)draw();showErr(e.message,e.net?()=>{busy=true;run()}:null)}
+    finally{busy=false}};
+  await run();
+}
+function signOut(msg){api('rider_logout',me.phone,me.token).catch(()=>{});me={};LS.set('pnf_rider',me);T=null;drawLogin(msg)}
+
+/* ---------- rider: screens ---------- */
+function drawLogin(msg){
+  document.title='Pure N Fresh | Rider sign-in';
+  $('#app').innerHTML='<header><div class="hrow"><img src="/img/pure-n-fresh-icon-reversed.svg" alt=""><div class="t"><p class="kick">Pure N Fresh</p><h1>Rider sign-in</h1></div></div></header>'+
+  '<main><form class="card" id="f" novalidate><label for="ph">Your mobile number</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="'+esc(me.phone||'')+'">'+
+  '<label for="pn">4-digit PIN</label><input id="pn" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4">'+
+  '<p class="err" id="e" role="alert">'+esc(msg||'')+'</p><button class="btn big" type="submit">Sign in</button></form>'+
+  '<p class="note" style="text-align:center">Forgot your PIN? Ask the shop for a temporary PIN.</p></main>';
+  $('#f').onsubmit=async ev=>{ev.preventDefault();const ph=$('#ph').value.replace(/\D/g,'').slice(-10),pn=$('#pn').value.trim(),e=$('#e');
+    if(!/^[6-9]\d{9}$/.test(ph)){e.textContent='Enter your 10-digit mobile number.';return}
+    if(!/^\d{4}$/.test(pn)){e.textContent='Enter your 4-digit PIN.';return}
+    e.textContent='';const b=ev.submitter||$('#f button');b.disabled=true;b.textContent='Signing in…';
+    try{const r=await api('rider_login',ph,pn);me={phone:ph,token:r.token};LS.set('pnf_rider',me);setToday(r.today);route()}
+    catch(x){e.textContent=x.message;b.disabled=false;b.textContent='Sign in'}};
+}
+function drawNewPin(){
+  $('#app').innerHTML='<header><div class="hrow"><img src="/img/pure-n-fresh-icon-reversed.svg" alt=""><div class="t"><p class="kick">Hi '+esc(T.name)+'</p><h1>Choose your own PIN</h1></div></div></header>'+
+  '<main><form class="card" id="f" novalidate><p class="note">You signed in with a temporary PIN. Choose a new 4-digit PIN to keep using this page.</p>'+
+  '<label for="p1">New PIN</label><input id="p1" class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4">'+
+  '<label for="p2">Type it again</label><input id="p2" class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4">'+
+  '<p class="err" id="e" role="alert"></p><button class="btn big" type="submit">Save PIN</button></form>'+
+  '<div class="foot"><button class="lk" type="button" id="so">Sign out</button></div></main>';
+  $('#so').onclick=()=>signOut();
+  $('#f').onsubmit=async ev=>{ev.preventDefault();const a=$('#p1').value.trim(),b=$('#p2').value.trim(),e=$('#e');
+    if(!/^\d{4}$/.test(a)){e.textContent='Use 4 digits.';return}if(a!==b){e.textContent='The two PINs are different.';return}
+    try{setToday(await api('rider_set_pin',me.phone,me.token,a));draw()}catch(x){e.textContent=x.message}};
+}
+function stopCard(s,flags){ // the same card on the route page and after scanning a bag
+  const n=s.items.length,mine=!flags||!flags.otherRoute&&!flags.notToday,can=mine&&s.status==='Placed'&&s.pending,
+    nh=s.issue&&/^Not home/.test(s.issue)?'<p class="flag w" style="padding:8px 12px"><b style="font-size:15px">Tried at '+esc(clock(s.issueAt))+': not home</b></p>':'';
+  return '<section class="card" aria-labelledby="st'+esc(s.id)+'"><div class="stopno"><b id="st'+esc(s.id)+'">Stop '+esc(s.stop)+'</b><span class="chip">'+plural(s.bags,'bag')+' · '+plural(n,'item')+'</span></div>'+nh+
+  '<div><p class="who">'+esc(s.receiver)+'</p><p class="addr">'+esc(s.flat)+'</p>'+(s.place?'<p class="note">'+esc(s.place)+'</p>':'')+
+  (s.landmark?'<p class="note">Landmark: '+esc(s.landmark)+'</p>':'')+(s.leave?'<p class="note">Leave: '+esc(s.leave)+'</p>':'')+'</div>'+
+  '<div class="two"><a class="btn" '+(s.lat?'href="'+esc(mapUrl(s))+'" target="_blank" rel="noopener"':'aria-disabled="true"')+'>'+ico('nav')+(s.lat?'Navigate':'No map pin')+'</a>'+
+  '<a class="btn out" href="tel:+91'+esc(s.rphone)+'">'+ico('call')+'Call</a></div>'+
+  (can?'<button class="btn big" type="button" data-deliver="'+esc(s.id)+'">Delivered</button>':'')+
+  '<div class="links"><button class="lk" type="button" data-items aria-expanded="'+itemsOpen+'">'+(itemsOpen?'Hide items':'See items')+'</button>'+
+  (can?'<button class="lk" type="button" data-issue="'+esc(s.id)+'">Report issue</button>':'')+(flags?'':'<button class="lk" type="button" data-scan>Scan bag</button>')+'</div>'+
+  (itemsOpen?'<ul class="items">'+s.items.map(i=>'<li>'+esc(i.item)+' · '+esc(qty(i.qty,i.unit))+(i.te?'<small lang="te">'+esc(i.te)+'</small>':'')+'</li>').join('')+'</ul>':'')+'</section>';
+}
+function draw(){
+  if(!T)return;
+  if(T.mustChangePin)return drawNewPin();
+  document.title='Pure N Fresh | '+(T.name||'Rider');
+  const all=T.stops,left=all.filter(pending),done=all.filter(s=>!pending(s)),next=left[0];
+  let cur=all.find(s=>s.id===openId&&pending(s))||next;if(!cur)openId=null;
+  const pct=all.length?Math.round(done.length*100/all.length):0;
+  let h='<header><div class="hrow"><img src="/img/pure-n-fresh-icon-reversed.svg" alt=""><div class="t"><p class="kick">Rider · '+esc(day(T.date))+'</p><h1>'+esc(T.name||'Rider')+(T.route&&T.route!==T.name?' · '+esc(T.route):'')+'</h1></div>'+
+    '<button class="ib" type="button" id="rf" aria-label="Refresh">'+ico('ref')+'</button></div>'+
+    (all.length?'<div class="prog"><span>'+done.length+' of '+all.length+' done</span><div class="bar" role="progressbar" aria-label="Stops done" aria-valuemin="0" aria-valuemax="'+all.length+'" aria-valuenow="'+done.length+'"><i style="width:'+pct+'%"></i></div></div>':'')+'</header><main>';
+  if(!all.length)h+='<div class="card empty"><p class="who">No stops for you today</p><p class="note">The shop has not sent today’s route yet. Tap refresh when they tell you it is ready.</p></div>';
+  else if(!cur)h+='<div class="flag g"><b>All done</b><p>'+plural(done.filter(s=>s.status==='Delivered').length,'order')+' delivered today. Thank you!</p></div>';
+  else h+='<p class="lbl">'+(cur===next?'Next stop':'You picked this stop')+'</p>'+stopCard(cur)+(cur!==next?'<button class="lk" type="button" id="bk">Back to next stop ('+esc(next.stop)+')</button>':'');
+  const rest=left.filter(s=>s!==cur);
+  if(rest.length)h+='<h2>Coming up</h2><div class="list">'+rest.map(s=>'<button class="row'+(s.issue?' nh':'')+'" type="button" data-open="'+esc(s.id)+'"><span class="n">'+esc(s.stop)+'</span><span class="x"><b>'+esc(s.receiver)+'</b><span>'+esc(s.flat)+(s.issue?' · tried, not home':'')+'</span></span><span class="chip">'+plural(s.bags,'bag')+'</span></button>').join('')+'</div>';
+  if(done.length)h+='<details id="dn"'+(LS.get('pnf_done_open')?' open':'')+'><summary>Done ('+done.length+')</summary>'+done.slice().sort((a,b)=>(b.deliveredAt||b.issueAt)-(a.deliveredAt||a.issueAt)).map(s=>{
+    const t=s.deliveredAt||s.issueAt,undo=t&&now()-t<T.undoMins*60000;
+    return '<div class="done"><div class="x"><b>Stop '+esc(s.stop)+' · '+esc(s.receiver)+'</b><span>'+
+      (s.status==='Delivered'?'Delivered '+esc(clock(s.deliveredAt)):s.status==='Cancelled'?'Cancelled: bring the bag back':esc(s.issue))+'</span></div>'+
+      (undo?'<button class="undo" type="button" data-undo="'+esc(s.id)+'">Undo</button>':'')+'</div>'}).join('')+'</details>';
+  h+='<div class="foot"><button class="lk" type="button" id="so">Sign out</button></div></main>';
+  $('#app').innerHTML=h;
+  $('#rf').onclick=()=>act('rider_today');
+  $('#so').onclick=()=>{if(confirm('Sign out of the rider page?'))signOut()};
+  const bk=$('#bk');if(bk)bk.onclick=()=>{openId=null;itemsOpen=false;draw();scrollTo(0,0)};
+  const dn=$('#dn');if(dn)dn.ontoggle=()=>LS.set('pnf_done_open',dn.open);
+  wireCard(false);
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openId=b.dataset.open;itemsOpen=false;draw();scrollTo(0,0)});
+  document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>act('rider_undo',b.dataset.undo));
+}
+function wireCard(scanned){
+  document.querySelectorAll('[data-deliver]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Saving…';
+    if(!scanned){openId=null;itemsOpen=false}await act('rider_deliver',b.dataset.deliver);if(scanned&&!$('.offline'))location.href='/rider'});
+  document.querySelectorAll('[data-items]').forEach(b=>b.onclick=()=>{itemsOpen=!itemsOpen;scanned?scanned():draw()});
+  document.querySelectorAll('[data-issue]').forEach(b=>b.onclick=()=>issue(b.dataset.issue,scanned));
+  document.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>dialog('<h3 id="dlgT">Scan a bag</h3><p class="note">Open your phone’s camera and point it at the QR code on the bag label. Tap the link that appears: it shows this stop and warns you if it is the wrong bag, cancelled, or for another rider.</p><p class="note">Scanning is optional. You can always mark Delivered here.</p><button class="btn dark" type="button" onclick="this.closest(\'dialog\').close()">OK</button>'));
+}
+function issue(id,scanned){
+  const R=['Not home - try later','Refused','Damaged','Other'];
+  dialog('<h3 id="dlgT">Report an issue</h3><form id="isf" method="dialog" novalidate><fieldset class="reasons"><legend class="sr">Reason</legend>'+
+    R.map((r,i)=>'<label><input type="radio" name="r" value="'+esc(r)+'"'+(i?'':' checked')+'>'+esc(r==='Not home - try later'?'Not home – try again later':r)+'</label>').join('')+'</fieldset>'+
+    '<label for="nt">What happened <span id="nreq" class="note">(optional)</span></label><textarea id="nt" maxlength="200"></textarea><p class="err" id="ie" role="alert"></p>'+
+    '<div class="two"><button class="btn out" type="button" id="ic">Cancel</button><button class="btn dark" type="submit">Send</button></div></form>',d=>{
+    const nreq=()=>d.querySelector('#nreq').textContent=d.querySelector('input:checked').value==='Other'?'(needed)':'(optional)';
+    d.querySelectorAll('input[name=r]').forEach(x=>x.onchange=nreq);
+    d.querySelector('#ic').onclick=()=>d.close();
+    d.querySelector('#isf').onsubmit=async ev=>{ev.preventDefault();const r=d.querySelector('input:checked').value,n=d.querySelector('#nt').value.trim();
+      if(r==='Other'&&!n){d.querySelector('#ie').textContent='Write what happened.';return}
+      d.close();if(!scanned){openId=null;itemsOpen=false}await act('rider_issue',id,r,n);if(scanned&&!$('.offline'))location.href='/rider'}});
+}
+
+/* ---------- the QR code on a bag: /o/<code> ---------- */
+const code=(location.pathname.match(/^\/o\/([^/?#]+)/)||[])[1];
+async function scan(){
+  const c=decodeURIComponent(code).toUpperCase().replace(/[^0-9A-Z]/g,'');
+  try{
+    const r=await api('scan_order',c,me.phone||'',me.token||'');
+    if(r.view==='rider')drawScan(r);else drawCustomer(r);
+  }catch(e){$('#app').innerHTML=BRAND+'<main><div class="flag"><b>Not found</b><p>'+esc(e.message)+'</p></div>'+help(c)+'</main>';
+    if(e.net)showErr(e.message,scan)}
+}
+function drawScan(r){
+  const f=r.flags,s=r.stop,b=[];
+  if(f.cancelled)b.push('<div class="flag"><b>Cancelled</b><p>Do not deliver. Bring this bag back to the shop.</p></div>');
+  if(f.notToday)b.push('<div class="flag"><b>Not for today</b><p>This bag is for '+esc(day(s.date))+'.</p></div>');
+  if(f.otherRoute&&!f.notToday)b.push('<div class="flag w"><b>Not on your route</b><p>'+(s.stop?'Stop '+esc(s.stop)+' · ':'')+esc(f.otherName)+'. Give this bag to them.</p></div>');
+  if(f.wrongStop)b.push('<div class="flag w"><b>Not your next stop</b><p>This is Stop '+esc(s.stop)+'. Your next stop is Stop '+esc(f.nextStop)+'. Deliver it only if you meant to go here.</p></div>');
+  if(!b.length&&s.status==='Placed')b.push('<div class="flag g"><b>Right bag</b><p>Stop '+esc(s.stop)+' · '+plural(s.bags,'bag')+' for this stop.</p></div>');
+  if(!b.length&&s.status==='Delivered')b.push('<div class="flag g"><b>Already delivered</b><p>Stop '+esc(s.stop)+' was marked delivered.</p></div>');
+  const full=!f.otherRoute&&!f.notToday;
+  $('#app').innerHTML='<header><div class="hrow"><img src="/img/pure-n-fresh-icon-reversed.svg" alt=""><div class="t"><p class="kick">Rider · scanned a bag</p><h1>'+(s.stop?'Stop '+esc(s.stop):'Check this bag')+'</h1></div></div></header><main>'+b.join('')+
+    (full?stopCard(s,f):'')+'<a class="btn dark" href="/rider">Back to my route</a></main>';
+  if(full)wireCard(()=>drawScan(r));
+}
+const BRAND='<header class="brand"><a href="/"><img src="/img/pure-n-fresh-lockup-stacked-cream.svg" alt="Pure N Fresh, back to the shop"></a></header>';
+function help(c){return '<a class="btn out" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hi, I have a question about the order with code '+c+'.')+'" target="_blank" rel="noopener">'+ico('wa')+'Help on WhatsApp</a>'+
+  '<a class="btn big" href="/">Order for tomorrow</a>'}
+function drawCustomer(r){
+  const st=r.status==='Delivered'?['Delivered','ok','']:r.status==='Cancelled'?['Cancelled','x',' c']:['Order placed','ok',''];
+  document.title='Pure N Fresh | Your order';
+  $('#app').innerHTML=BRAND+'<main>'+
+  '<div class="status'+st[2]+'"><i>'+ico(st[1])+'</i><div><b>'+st[0]+'</b><span>Delivery '+esc(day(r.date))+'</span></div></div>'+
+  '<div class="card"><p class="lbl">This order is for</p><p class="who">'+esc(r.name)+' · '+esc(r.flat)+'</p></div>'+
+  '<div id="mine"><form class="card" id="cf" novalidate><p class="who" style="font-size:17px">Is this your order?</p><label for="l4">Enter the last 4 digits of the phone number the order was placed from, to see your items and bill.</label>'+
+  '<input id="l4" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="4"><p class="err" id="ce" role="alert"></p><button class="btn dark" type="submit">Show my order</button></form></div>'+
+  help(r.code)+'</main>';
+  const show=b=>{$('#mine').innerHTML='<div class="card"><p class="lbl">Your items</p><ul class="bill">'+b.lines.map(l=>'<li><span>'+esc(l.item)+' · '+esc(qty(l.qty,l.unit))+'</span><span>₹'+esc(l.total)+'</span></li>').join('')+
+    (b.fee?'<li><span>Delivery fee</span><span>₹'+esc(b.fee)+'</span></li>':'')+'<li class="t"><span>Total</span><span>₹'+esc(b.total)+'</span></li></ul></div>'};
+  const cust=LS.get('veg_me')||{};
+  if(cust.token)api('order_check',r.code,'',cust.phone,cust.token).then(show).catch(()=>{}); // signed in on this phone: no digits needed
+  $('#cf').onsubmit=async ev=>{ev.preventDefault();const v=$('#l4').value.trim(),e=$('#ce');
+    if(!/^\d{4}$/.test(v)){e.textContent='Enter 4 digits.';return}
+    try{show(await api('order_check',r.code,v,'',''))}catch(x){e.textContent=x.message}};
+}
+
+/* ---------- start ---------- */
+async function route(){
+  if(code)return scan();
+  if(!me.token)return drawLogin();
+  if(T)return draw();
+  try{setToday(await api('rider_today',me.phone,me.token));draw()}
+  catch(e){if(/sign in again/i.test(e.message))return signOut(e.message);
+    $('#app').innerHTML='<main><div class="card empty"><p class="who">Could not load your stops</p><p class="note">'+esc(e.message)+'</p><button class="btn big" type="button" id="rt">Retry</button></div></main>';$('#rt').onclick=route}
+}
+let lastFocus=0;
+function onBack(){if(code||!me.token||!T||busy||$('#dlg').open||Date.now()-lastFocus<20000)return;lastFocus=Date.now();act('rider_today')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)onBack()});
+addEventListener('focus',onBack);
+setInterval(()=>{if(T&&!code&&!$('#dlg').open&&document.querySelector('[data-undo]'))draw()},30000); // Undo buttons disappear after 10 minutes
+
+/* ---------- demo back end (only when SUPA_URL is empty) ---------- */
+const Demo={
+  db(){let d=LS.get('pnf_rider_demo');if(d)return d;const today=new Date().toISOString().slice(0,10),
+    it=(item,te,qty,unit,total)=>({item,te,qty,unit,total});
+    const o=(id,stop,receiver,flat,place,lat,lng,bags,items,extra)=>Object.assign({id,qr:'DEMO'+id,stop,route:'Ravi',date:today,receiver,rphone:'9000000'+id.slice(-3),flat,landmark:'',leave:'At door',place,lat,lng,bags,status:'Placed',deliveredAt:null,issue:'',issueAt:null,items,rider:'9876500002',phone:'9000000'+id.slice(-3)},extra||{});
+    d={pin:'1234',temp:false,tok:null,now:0,orders:[
+      o('D101',1,'Priya Sharma','B-304, Sri Sai Residency','Sainikpuri',17.4801,78.5401,2,[it('Tomato','టమోటా',1,'kg',40),it('Onion','ఉల్లిపాయ',2,'kg',90),it('Coriander','కొత్తిమీర',1,'bunch',10)],{landmark:'Opp. SBI ATM'}),
+      o('D102',2,'Lakshmi','C-102, Sri Sai Residency','Sainikpuri',17.4801,78.5401,1,[it('Potato','బంగాళాదుంప',1,'kg',45),it('Okra','బెండకాయ',0.5,'kg',30)]),
+      o('D103',3,'Ramesh Rao','12-5-44, Lane 3','Neredmet',17.4852,78.5367,1,[it('Spinach','పాలకూర',2,'bunch',30)],{leave:'With security'}),
+      o('D104',4,'Anil','Flat 7, Green Towers','Vayupuri',17.4903,78.5442,1,[it('Carrot','క్యారెట్',0.5,'kg',35),it('Beans','బీన్స్',0.25,'kg',25)]),
+      o('D105',5,'Sita','H.No 4-2, Old Alwal','Alwal',17.5012,78.5103,1,[it('Lemon','నిమ్మకాయ',6,'pc',30)]),
+      o('D201',3,'Kiran','Plot 9','ECIL',17.47,78.56,1,[it('Onion','ఉల్లిపాయ',1,'kg',45)],{route:'Suresh',rider:'9876500009'}),
+      o('D301',1,'Meena','A-1','Malkajgiri',17.45,78.52,1,[it('Tomato','టమోటా',1,'kg',40)],{date:'2099-01-01'}),
+      o('D401',6,'Gopal','D-9','Sainikpuri',17.48,78.54,1,[it('Tomato','టమోటా',1,'kg',40)],{status:'Cancelled'})]};
+    LS.set('pnf_rider_demo',d);return d},
+  save(d){LS.set('pnf_rider_demo',d)},
+  mine(d){const t=new Date().toISOString().slice(0,10);return d.orders.filter(o=>o.rider==='9876500002'&&o.date===t)},
+  pend(o){return o.status==='Placed'&&(!o.issue||/^Not home/.test(o.issue))},
+  today(d){const s=this.mine(d).map(o=>Object.assign({},o,{pending:this.pend(o)}))
+      .sort((a,b)=>((/^Not home/.test(a.issue)&&!a.deliveredAt)-(/^Not home/.test(b.issue)&&!b.deliveredAt))||(a.issueAt||0)-(b.issueAt||0)||a.stop-b.stop);
+    return{name:'Ravi',mustChangePin:d.temp,date:new Date().toISOString().slice(0,10),now:Date.now(),undoMins:10,route:'Ravi',stops:s}},
+  auth(d,p,t){if(p!=='9876500002'||!d.tok||t!==d.tok)throw new Error('Please sign in again.')},
+  order(d,id){const o=this.mine(d).find(x=>x.id===id);if(!o)throw new Error('This order is not on your route today.');return o},
+  async call(fn,a){await new Promise(r=>setTimeout(r,250));const d=this.db();
+    if(sessionStorage.getItem('pnf_demo_offline')){const x=new Error('No signal. Check your internet, then tap Retry.');x.net=true;throw x}
+    const done=()=>(this.save(d),this.today(d));
+    switch(fn){
+      case 'rider_login':if(a[0]!=='9876500002')throw new Error('This number is not on the riders list. Call the shop.');if(a[1]!==d.pin)throw new Error('Wrong PIN. 4 tries left.');
+        d.tok='demo'+Date.now();this.save(d);return{token:d.tok,today:this.today(d)};
+      case 'rider_logout':d.tok=null;this.save(d);return null;
+      case 'rider_set_pin':this.auth(d,a[0],a[1]);d.pin=a[2];d.temp=false;return done();
+      case 'rider_today':this.auth(d,a[0],a[1]);return this.today(d);
+      case 'rider_deliver':{this.auth(d,a[0],a[1]);const o=this.order(d,a[2]);if(o.status==='Cancelled')throw new Error('This order was cancelled. Bring it back to the shop.');
+        if(!o.deliveredAt){o.status='Delivered';o.deliveredAt=Date.now()}return done()}
+      case 'rider_undo':{this.auth(d,a[0],a[1]);const o=this.order(d,a[2]);
+        if(o.deliveredAt){if(Date.now()-o.deliveredAt>600000)throw new Error('It is too late to undo this. Call the shop.');o.status='Placed';o.deliveredAt=null}
+        else if(o.issue){if(Date.now()-o.issueAt>600000)throw new Error('It is too late to undo this. Call the shop.');o.issue='';o.issueAt=null}return done()}
+      case 'rider_issue':{this.auth(d,a[0],a[1]);const o=this.order(d,a[2]);if(a[3]==='Other'&&!a[4])throw new Error('Write what happened.');
+        o.issue=a[3]+(a[4]?': '+a[4]:'');o.issueAt=Date.now();return done()}
+      case 'scan_order':{const o=d.orders.find(x=>x.qr===a[0]);if(!o)throw new Error('This code is not on any order.');
+        if(a[1]==='9876500002'&&d.tok&&a[2]===d.tok){const t=this.today(d),mine=o.rider==='9876500002'&&o.date===t.date,nx=t.stops.find(s=>s.pending);
+          return{view:'rider',stop:mine?t.stops.find(s=>s.id===o.id):{id:o.id,stop:o.stop,route:o.route,date:o.date,bags:o.bags,status:o.status},
+            flags:{cancelled:o.status==='Cancelled',notToday:o.date!==t.date,otherRoute:o.rider!=='9876500002',otherName:o.rider!=='9876500002'?o.route:null,
+              wrongStop:mine&&this.pend(o)&&nx&&nx.id!==o.id,nextStop:nx&&nx.stop}}}
+        return{view:'customer',code:o.qr,status:o.status,date:o.date,name:o.receiver[0].toUpperCase()+'•••',flat:o.flat}}
+      case 'order_check':{const o=d.orders.find(x=>x.qr===a[0]);if(!o||a[1]!==o.phone.slice(-4))throw new Error('That does not match. Use the last 4 digits of the number the order was placed from.');
+        const lines=o.items.map(i=>({item:i.item,te:i.te,qty:i.qty,unit:i.unit,total:i.total})),sub=lines.reduce((t,l)=>t+l.total,0);
+        return{status:o.status,date:o.date,id:o.id,lines,fee:sub<199?30:0,total:sub+(sub<199?30:0)}}
+    }
+    throw new Error('Unknown action '+fn);
+  }
+};
+route();
+</script>
+</body>
+</html>

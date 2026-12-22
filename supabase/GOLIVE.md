@@ -8,6 +8,9 @@ Parts A to C do not touch your live site or live Sheet. Do not merge the `supaba
 - [ ] Run block E. Expect these 14 and nothing else:
       cancel_order, change_pin, delete_address, get_init, i_paid, join_waitlist, login, logout, my_history,
       place_order, register, request_topup, save_address, set_pin.
+      After files 08 to 10 (feedback, phone check, riders) the list is 26: add my_feedback, submit_feedback,
+      phone_taken, order_check, scan_order, rider_deliver, rider_issue, rider_login, rider_logout, rider_set_pin,
+      rider_today, rider_undo. The rider steps are in `RIDERS.md`.
 
 ## B. Connect a TEST Sheet
 - [ ] Make a fresh copy of your live Sheet (File > Make a copy). The script is copied with it.

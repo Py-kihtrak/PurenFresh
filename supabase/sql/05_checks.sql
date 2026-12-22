@@ -41,7 +41,12 @@ select t.table_schema, t.table_name,
  where t.table_schema in ('app', 'import', 'public')
  order by 1, 2;
 
--- E. Security: after file 02 this lists login, logout, my_history. After 06, see GOLIVE.md part A.
+-- E. Security: the functions any visitor may call. After file 02: login, logout, my_history.
+--    After 06 to 10, exactly these 26 (see GOLIVE.md part A and RIDERS.md):
+--    cancel_order, change_pin, delete_address, get_init, i_paid, join_waitlist, login, logout, my_feedback, my_history,
+--    order_check, phone_taken, place_order, register, request_topup, rider_deliver, rider_issue, rider_login, rider_logout,
+--    rider_set_pin, rider_today, rider_undo, save_address, scan_order, set_pin, submit_feedback.
+--    Never a sync_... function: those are for the Sheet's secret key only.
 select p.proname as visitor_can_call
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
