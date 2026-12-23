@@ -33,10 +33,14 @@ order on a test date and cancel it afterwards.
 - [ ] Veg Admin > **Plan delivery routes**. The Vehicle column shows the rider's name. Two orders in one building
       get their own numbers, next to each other (for example 4 and 5).
 - [ ] Type 2 in the Bags column for one order.
-- [ ] Veg Admin > **Send to riders (stops, labels)**. Check:
-      - Packing is in rider + stop order, with Rider, Stop, Bags and QR link at the end.
-      - Labels has one row per bag ("Bag 1 of 2", "Bag 2 of 2"), a QR link, and no payment anywhere.
-      - An order with no map pin says "NO PIN - call customer".
+- [ ] Veg Admin > **Send to riders (stops)**. Packing is now in rider + stop order, with Rider, Stop, Bags and
+      QR link at the end. The old Labels and RiderMessages tabs are removed; the WhatsApp backup messages are at
+      the bottom of the Routes tab.
+- [ ] Veg Admin > **Print labels (50 x 75 mm)** > Open labels to print. A new tab opens with one sticker per bag
+      ("Bag 1 of 2", "Bag 2 of 2") and the print window. Choose **Save as PDF** (paper 50 x 75 mm, margins None,
+      scale 100%) and check the PDF: big stop number, rider, date, first name, flat, item count, QR, no payment.
+      An order with no map pin says "NO PIN, Call customer". If nothing opens, allow pop-ups for the Sheet.
+- [ ] Scan one printed or on-screen QR with a phone camera: it opens `www.purenfresh.co.in/o/<code>`.
 - [ ] Riders see only **today's** stops. For a test date that is not today, change the delivery date of one
       test order to today in Supabase (Table Editor > orders > delivery_date), or run the test on the day.
 - [ ] On the rider's phone tap refresh: the stops appear in order with "0 of 3 done".
@@ -48,7 +52,7 @@ order on a test date and cancel it afterwards.
       note): the stop moves to Done, and the Orders tab shows it in Issue.
 - [ ] Turn on flight mode and tap Delivered: a red "No signal" bar with Retry. Turn it off, tap Retry: it saves.
 
-## E. Scanning (open the QR link from the Labels tab, or scan a printed one)
+## E. Scanning (scan a label, or open the QR link from the Packing tab)
 - [ ] As the rider, the next stop's bag: "Right bag".
 - [ ] As the rider, a later stop's bag: "Not your next stop" (Deliver still works).
 - [ ] As the rider, a cancelled order's bag: "Cancelled". An order of another rider: "Not on your route" with
@@ -62,7 +66,7 @@ order on a test date and cancel it afterwards.
 
 ## F. Re-plan and switch off
 - [ ] After Send to riders, run Plan delivery routes again for the same date: the message starts
-      "Stops changed. Run Send to riders again and reprint labels."
+      "Stops changed. Run Send to riders again and reprint labels." Print labels now refuses until you send again.
 - [ ] Riders tab: set the test rider's Active to `N`, Publish prices. The rider's page asks them to sign in again,
       and sign-in says the number is not on the riders list.
 - [ ] Cancel the test orders, and clear their rows in the Sheet with Clear contents.

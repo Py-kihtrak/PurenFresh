@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /rider
+Disallow: /o/
+
+Sitemap: https://www.purenfresh.co.in/sitemap.xml

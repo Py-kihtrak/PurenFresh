@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fresh veg order</title>
+<title>Pure N Fresh | Fresh Vegetable Delivery in Hyderabad</title>
+<meta name="description" content="Mandi-fresh vegetables at your door the next morning in Neredmet, Sainikpuri, Alwal, Malkajgiri, ECIL and nearby, Hyderabad. Order by 11 PM, pay by UPI.">
+<link rel="canonical" href="https://www.purenfresh.co.in/">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <meta name="theme-color" content="#113F28"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -593,6 +595,10 @@ body.hasco #cta,body.hasco .waf{display:none}
 .dcard label.fbcall{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-weight:500}.fbcall input{width:22px;height:22px;accent-color:var(--leaf)}
 .fbcnt{text-align:right;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.face{transition:none}}
+/* plain text for search engines and AI tools that do not run JavaScript */
+.about{max-width:640px;margin:0 auto;padding:8px max(4vw,16px) 24px;color:var(--ink);opacity:.8;font-size:14px;line-height:1.6}
+.about h1{font-size:16px;margin:0 0 6px}
+.about p{margin:0}
 </style>
 </head>
 <body>
@@ -605,6 +611,7 @@ body.hasco #cta,body.hasco .waf{display:none}
   </div><div class="when" id="when" hidden></div><p id="tag" hidden></p>
 </div></header>
 <main><div class="wrap" id="app"><div class="card" aria-busy="true" aria-label="Loading today's vegetables"><h2>Today's vegetables</h2><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><div class="sk"><i class="c"></i><i></i><i class="b"></i></div><p class="note">Fetching today's prices…</p></div></div></main>
+<section class="about"><h1>Fresh vegetable delivery in Hyderabad</h1><p>Pure N Fresh brings mandi-fresh vegetables to your door the next morning. We buy at the market at dawn, only what you ordered, with nothing from cold storage. Order by 11 PM on this site and pay by any UPI app. We deliver in Neredmet, Sainikpuri, Alwal, Malkajgiri, ECIL and nearby areas. Vegetable names are shown in English and Telugu. For a restaurant, hostel or event, ask us on <a href="https://wa.me/918074475436">WhatsApp</a> about bulk or regular supply.</p></section>
 <div class="bar" id="bar" hidden><div class="wrap"><div class="bl"><div class="tot"><b id="tot">Your bag</b><span id="cnt"></span></div><div class="meter" id="meter"><i id="fill"></i></div><small id="totNote"></small></div><button class="btn" id="cta">Place order</button></div></div>
 <a class="waf" id="waF" href="https://wa.me/918074475436" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 4a12 12 0 0 0-10.3 18.1L4 28l6-1.6A12 12 0 1 0 16 4zm0 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.6.9 1-3.5-.2-.4A9.8 9.8 0 1 1 16 25.8zm5.4-7.3c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.5 3.5 0 0 0-1.1 2.6 6 6 0 0 0 1.3 3.2 13.8 13.8 0 0 0 5.3 4.7c2 .8 2.7.9 3.7.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
@@ -907,7 +914,7 @@ function tickCut(){if(!S)return;const st=S.settings,open=new Date().getHours()<s
   cutWasOpen=open;$('#when').innerHTML=cutText();const h=$('#hxLine');if(h)h.innerHTML=heroLine()}
 setInterval(tickCut,30000);
 function render(){
-  const st=S.settings;$('#brand').alt=st.brand;document.title=st.brand;
+  const st=S.settings;$('#brand').alt=st.brand;
   $('#when').innerHTML=cutText();
   const mb=$('#meBtn');
   if(loggedIn()){const n=S.customer.name.trim().split(/\s+/);mb.classList.add('circ');mb.innerHTML='<span class="av">'+esc(n[0][0]||'?').toUpperCase()+'</span>';mb.setAttribute('aria-label','My account')}
@@ -1000,7 +1007,7 @@ function cardBody(it){
 const discTag=it=>{if(it.unit!=='kg'||!it.avail)return '';const a=it.off1||0,b=it.off2||0;return a>0?'<span class="ftag">'+a+'% off at 1 kg</span>':b>0?'<span class="ftag">'+b+'% off at 2 kg</span>':''};
 const cardCls=it=>'gi'+(it.avail?'':' off')+(cart[it.id]>0?' in':'');
 function itemCard(it){
-  return '<div class="'+cardCls(it)+'" data-id="'+esc(it.id)+'"><div class="gimg">'+itemImg(it)+discTag(it)+'</div><div class="gn">'+esc(it.en)+'</div><div class="gt">'+esc(it.te)+'</div>'+(it.note?'<div class="gnote">'+esc(it.note)+'</div>':'')+'<div class="gb">'+cardBody(it)+'</div></div>';
+  return '<div class="'+cardCls(it)+'" data-id="'+esc(it.id)+'"><div class="gimg">'+itemImg(it)+discTag(it)+'</div><div class="gn">'+esc(it.en)+'</div><div class="gt" lang="te">'+esc(it.te)+'</div>'+(it.note?'<div class="gnote">'+esc(it.note)+'</div>':'')+'<div class="gb">'+cardBody(it)+'</div></div>';
 }
 /* change one card's price/buttons without touching its photo */
 function updateCard(it){
@@ -1069,7 +1076,7 @@ function renderCheckout(){
   const saved=L.reduce((s,l)=>s+(l.list-l.total),0);
   const addr=a?'<div class="coaddr"><span class="dpin">'+pinSvg+'</span><div class="t"><b>'+esc(a.label)+'</b>'+esc(a.flat)+(a.landmark?', '+esc(a.landmark):'')+'<span>'+(a.rname?'To: '+esc(a.rname)+' · ':'')+esc(a.leaveAt||'At door')+'</span></div><button class="linkbtn" id="coAddr">Change</button></div>'
     :'<div class="coaddr"><span class="dpin">'+pinSvg+'</span><div class="t"><b>Your delivery address</b><span>Next step: your name, number and a pin on the map. The delivery fee depends on your area.</span></div></div>';
-  const rows=L.map(l=>'<div class="coln"><div class="ph">'+itemImg(l.it)+'</div><div class="nm">'+esc(l.it.en)+'<small>'+esc(l.it.te)+'</small></div><div class="amt">'+(l.pct?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</div>'+
+  const rows=L.map(l=>'<div class="coln"><div class="ph">'+itemImg(l.it)+'</div><div class="nm">'+esc(l.it.en)+'<small lang="te">'+esc(l.it.te)+'</small></div><div class="amt">'+(l.pct?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</div>'+
     '<div class="stp"><span class="pct">'+(l.pct?l.pct+'% off':'')+'</span><div class="qty"><button data-m="'+esc(l.id)+'" aria-label="Less '+esc(l.it.en)+'">−</button><span>'+qtyText(l.qty,l.it.unit)+'</span><button data-p="'+esc(l.id)+'" aria-label="More '+esc(l.it.en)+'">+</button></div></div></div>').join('');
   const fee=p.z?'<div class="r"><span>Delivery<small>'+(p.fee?'Add '+rs(p.z.free-p.sub)+' more for free delivery':'Free delivery unlocked')+'</small></span><span>'+(p.fee?rs(p.fee):'Free')+'</span></div><div class="cometer'+(p.fee?'':' ok')+'" aria-hidden="true"><i style="width:'+Math.min(100,p.sub/p.z.free*100)+'%"></i></div>'
     :'<div class="r"><span>Delivery<small>'+(loggedIn()?'This address is outside our delivery area':esc(feeHint()))+'</small></span><span>'+(loggedIn()?'—':'Next step')+'</span></div>';
@@ -1112,7 +1119,7 @@ function refreshShop(){
 function billCard(){
   const L=cartLines();if(!L.length)return '<div class="card billempty"><h2>Your bill</h2><p class="note">Add vegetables to see your bill here.</p></div>';const p=pricing();
   const saved=L.reduce((s,l)=>s+(l.list-l.total),0),z0=S.zones[0];
-  return '<div class="card"><h2>Your bill</h2><table class="lines bill">'+L.map(l=>'<tr><td><div class="bn">'+esc(l.it.en)+(l.pct?' <em class="dc">'+l.pct+'% off</em>':'')+'</div><div class="bq">'+qtyText(l.qty,l.it.unit)+' · '+esc(l.it.te)+'</div></td><td>'+(l.pct?'<s>'+rs(l.list)+'</s> ':'')+rs(l.total)+'</td></tr>').join('')+
+  return '<div class="card"><h2>Your bill</h2><table class="lines bill">'+L.map(l=>'<tr><td><div class="bn">'+esc(l.it.en)+(l.pct?' <em class="dc">'+l.pct+'% off</em>':'')+'</div><div class="bq">'+qtyText(l.qty,l.it.unit)+' · <span lang="te">'+esc(l.it.te)+'</span></div></td><td>'+(l.pct?'<s>'+rs(l.list)+'</s> ':'')+rs(l.total)+'</td></tr>').join('')+
   '<tr><td>Items total</td><td>'+rs(p.sub)+'</td></tr>'+(saved?'<tr><td class="save">You save</td><td class="save">'+rs(saved)+'</td></tr>':'')+
   (p.z?'<tr><td>Delivery'+(p.fee?'<span class="note">Free above '+rs(p.z.free)+' · add '+rs(p.z.free-p.sub)+' more</span>':'<span class="note">Free on orders above '+rs(p.z.free)+'</span>')+'</td><td>'+rs(p.fee)+'</td></tr>'
       :'<tr><td>Delivery<span class="note">Exact amount at checkout.</span></td><td>—</td></tr>')+
@@ -1405,7 +1412,7 @@ function renderDone(){
   const offer=w.orderCount>=(st.walletOfferAfter||3)&&w.available<=0&&!LS.get('veg_wo')?'<div class="card offer"><b>Order often?</b><p class="note" style="margin:4px 0 10px">Add ₹500 to your wallet once and skip paying every day. Refunds go there too.</p><div class="seg"><button id="woYes" class="on">Add ₹500</button><button id="woNo">No thanks</button></div></div>':'';
   $('#app').innerHTML='<div class="card">'+ck+'<h2>'+(S.current.length>1?S.current.length+' orders':'Order')+' for '+esc(fmtDate(S.deliveryDate))+'</h2><p class="note">Arriving '+esc(dayWord())+' morning. You can edit or skip until '+(st.cutoffHour>12?st.cutoffHour-12+' PM':st.cutoffHour+' AM')+'.</p></div>'+
   S.current.map((o,i)=>'<div class="card"><div class="note">Deliver to</div><b>'+esc(o.label)+'</b> · '+esc(o.flat)+(o.receiver&&o.receiver!==S.customer.name?'<div class="note">To: '+esc(o.receiver)+'</div>':'')+
-    '<table class="lines bill" style="margin-top:8px">'+o.lines.map(l=>'<tr><td>'+esc(l.en)+' <span class="note">'+esc(l.te)+' · '+qtyText(l.qty,l.unit)+(l.pct?' · '+l.pct+'% off':'')+'</span></td><td>'+(l.pct&&l.list>l.total?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</td></tr>').join('')+
+    '<table class="lines bill" style="margin-top:8px">'+o.lines.map(l=>'<tr><td>'+esc(l.en)+' <span class="note"><span lang="te">'+esc(l.te)+'</span> · '+qtyText(l.qty,l.unit)+(l.pct?' · '+l.pct+'% off':'')+'</span></td><td>'+(l.pct&&l.list>l.total?'<s>'+rs(l.list)+'</s>':'')+rs(l.total)+'</td></tr>').join('')+
     '<tr><td>Delivery</td><td>'+rs(o.fee||0)+'</td></tr><tr class="t"><td>Total</td><td>'+rs(o.total)+'</td></tr></table>'+payLine(o)+
     (o.pay&&o.pay.status==='Unpaid'?'<button class="btn red full" data-pay="'+i+'">Pay ₹'+o.pay.payable.toFixed(2)+' now</button>':'')+
     '<a class="btn alt full" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+esc(st.whatsapp)+'?text='+encodeURIComponent(waText(o))+'">Send order on WhatsApp</a>'+
